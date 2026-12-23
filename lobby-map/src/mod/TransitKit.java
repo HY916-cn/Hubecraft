@@ -2,13 +2,11 @@ package mod;
 
 import lobby.*;
 
-/** 环线车站共用构件：沿轨坐标、站台、站名牌、站号柱、站钟、指引牌、雨棚与灯具。 */
+/** 环线车站共用构件：沿轨坐标、站台、站名牌与线路图、站钟、雨棚与灯具。 */
 final class TransitKit {
     /** 站序即行车方向：中央 → 港湾 → 山丘 → 后花园 → 林谷 → 沙滩 → 中央。 */
     static final String[] NAME = {"中央广场站", "港湾站", "山丘站", "后花园站", "林谷站", "沙滩站"};
-    static final String BLUE = "blue_concrete", WHITE = "white_concrete", LINE = "yellow_concrete", INK = "polished_blackstone", CU = "waxed_oxidized_cut_copper", ROD = "waxed_oxidized_lightning_rod", LAMP = "lantern", DIAL = "pearlescent_froglight";
-    static int next(int i) { return (i + 1) % 6; }
-    static int prev(int i) { return (i + 5) % 6; }
+    static final String WHITE = "white_concrete", LINE = "yellow_concrete", INK = "polished_blackstone", CU = "waxed_oxidized_cut_copper", ROD = "waxed_oxidized_lightning_rod", LAMP = "lantern", DIAL = "pearlescent_froglight";
 
     static G g;
     /** 沿轨坐标：s 为距停车中心的里程差（行进方向为正），o 为横向偏移（站台一侧为正）。side=1 表示站台在行进方向右侧。 */
@@ -35,13 +33,15 @@ final class TransitKit {
     static void strip(Line l, double s1, double s2, double o1, double o2, Cell c) {
         int cx = (int) l.r.x[l.k0], cz = (int) l.r.z[l.k0]; for (int x = cx - 44; x <= cx + 44; x++) for (int z = cz - 44; z <= cz + 44; z++) { if (l.k(x, z) < 0) continue; double s = l.s(x, z), o = l.o(x, z); if (s >= s1 && s <= s2 && o >= o1 && o <= o2) c.at(x, z, s, o); }
     }
-    /** 弯道站台铺面，near 为近边距：石英压顶、黄色安全线、其余为 body。 */
-    static String pave(double near, String body) { return near < 4.6 ? "smooth_quartz" : near < 5.6 ? LINE : body; }
+    /** 站台铺面：沿净空外沿向内一圈石英压顶、一圈连续的黄色安全线，其余为 body。 */
+    static String pave(Line l, int x, int z, String body) { int d = 3; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (!l.clear(x + a, z + b)) d = Math.min(d, Math.max(Math.abs(a), Math.abs(b))); return d < 2 ? "smooth_quartz" : d == 2 ? LINE : body; }
     /** 站台与道床之间的窄条，与轨面齐平。 */
     static void flush(Line l, int x, int z) { double k = l.deck(x, z); int y = (int) Math.floor(k); grade(x, z, y, "stone_bricks"); if (k > y) g.set(x, y + 1, z, "stone_brick_slab"); }
     static String tiles(int x, int z, String a, String b) { return (Math.floorDiv(x, 2) + Math.floorDiv(z, 2) & 1) == 0 ? a : b; }
+    /** 站台敞开一侧的桥面格，不立桥栏。 */
+    static final java.util.Set<Integer> OPEN = new java.util.HashSet<>();
     /** 拆去站台一侧的桥栏（桥栏位于列车净空内）。y 为轨面之上第一层。 */
-    static void openSide(Line l, double s1, double s2, int y) { strip(l, s1, s2, 2.4, 3.8, (x, z, s, o) -> { for (int q = y; q <= y + 3; q++) g.set(x, q, z, G.AIR); }); }
+    static void openSide(Line l, double s1, double s2, int y) { strip(l, s1, s2, 2.4, 3.8, (x, z, s, o) -> { OPEN.add(G.col(x, z)); for (int q = y; q <= y + 3; q++) g.set(x, q, z, G.AIR); }); }
 
     /** 高架台面：登记格子后按落差自动补边栏。 */
     static final class Deck {
@@ -65,39 +65,16 @@ final class TransitKit {
     }
     /** 圆拱洞：中心 c、洞底 y、半宽 hw、直边高 h，拱圈与边框为 ring；fill 为洞内材料。 */
     static void arch(Pen q, int c, int y, int z, int hw, int h, String fill, String ring) { for (int x = -hw - 1; x <= hw + 1; x++) for (int v = 0; v <= h + hw + 1; v++) { double d = v < h ? Math.abs(x) : Math.hypot(x, v - h + .3); if (d <= hw + .45) q.set(c + x, y + v, z, fill); else if (d <= hw + 1.45 && ring != null) q.set(c + x, y + v, z, ring); } }
-    /** 指引柱：白柱蓝顶，前后各贴若干块牌。 */
-    static void guide(Pen p, int x, int y, int z, String[]... l) { int n = l.length; p.set(x, y, z, "polished_andesite"); for (int i = 0; i < n; i++) { p.set(x, y + n - i, z, WHITE); plate(p, x, y + n - i, z + 1, l[i]); plate(p.at(x, y + n - i, z).turn(2), 0, 0, 1, l[i]); } p.set(x, y + n + 1, z, BLUE); p.set(x, y + n + 2, z, CU + "_slab[type=bottom]"); }
-
     // ---------- 标识 ----------
-    /** 白底蓝字的墙挂标识，画笔正面 +Z。 */
-    static void plate(Pen p, int x, int y, int z, String first, String[] more) { String[] l = new String[1 + more.length]; l[0] = first; System.arraycopy(more, 0, l, 1, more.length); plate(p, x, y, z, l); }
-    static void plate(Pen p, int x, int y, int z, String... l) { Txt.wall(p, x, y, z, "south", "pale_oak", "blue", false, l); }
-    /** 双面悬挂标识，牌面朝向画笔 ±Z。 */
-    static void hang(Pen p, int x, int y, int z, String... l) { Txt.hang(p, x, y, z, "south", "pale_oak", "blue", false, l); }
-    static double yaw(Pen p) { return switch (p.dir("south")) { case "south" -> 0; case "west" -> 90; case "north" -> 180; default -> -90; }; }
-    /** 大字：画笔局部 (x,y,z) 所在方块的正面中央。 */
-    static void title(Pen p, double x, double yc, int z, double scale, String color, String text) {
-        double a = Math.toRadians(yaw(p)), fx = -Math.sin(a), fz = Math.cos(a); int bx = (int) Math.floor(x), wx = p.wx(bx, z), wz = p.wz(bx, z), ex = p.wx(bx + 1, z) - wx, ez = p.wz(bx + 1, z) - wz; double q = x - bx;
-        Txt.label(p.g, wx + .5 + ex * q + fx * .54, p.oy + yc - .15 * scale, wz + .5 + ez * q + fz * .54, yaw(p), scale, color, 0, text);
-    }
-    /** 站名牌：半宽 hw、上蓝下白的双面大牌。dir 为正面读者看去列车驶离的方向（-1 左、1 右）；big 为 1 时正面加大字，-1 时背面加大字。 */
-    static void board(Pen p, int x, int y, int z, int hw, int i, int dir, int big) {
-        for (int a = -hw; a <= hw; a++) { p.set(x + a, y, z, WHITE); p.set(x + a, y + 1, z, BLUE); p.set(x + a, y + 2, z, CU + "_slab[type=bottom]"); }
-        for (int f = 0; f < 2; f++) { Pen q = p.at(x, y, z); if (f == 1) q = q.turn(2); int d = f == 0 ? dir : -dir; String go = d > 0 ? NAME[next(i)] + " →" : "← " + NAME[next(i)];
-            plate(q, 0, 0, 1, "", (i + 1) + " 号站", NAME[i]); plate(q, d * hw, 0, 1, "", "下一站", go); plate(q, -d * hw, 0, 1, "", "上一站", NAME[prev(i)]); if (big == (f == 0 ? 1 : -1)) title(q, 0, 1.5, 0, 3.6, "white", NAME[i]); }
-    }
-    /** 环线简图：挂在 (x,y,z) 处墙面的地图。 */
-    static void chart(Pen p, int x, int y, int z) { Txt.frame(p, x, y, z, "south", "{id:\"minecraft:filled_map\",count:1,components:{\"minecraft:map_id\":12}}", true); }
-    /** 站号柱：石座、蓝柱、数字旗与顶灯。 */
-    static void totem(Pen p, int x, int y, int z, int i) {
-        p.set(x, y, z, "polished_andesite"); p.set(x, y + 1, z, WHITE); p.set(x, y + 2, z, BLUE); p.set(x, y + 3, z, BLUE); p.set(x, y + 4, z, CU + "_slab[type=bottom]"); p.set(x, y + 5, z, "air");
-        for (int f = 0; f < 4; f++) { Pen q = p.at(x, y, z).turn(f); if (f % 2 == 0) digit(q, 0, 3, 1, i + 1); plate(q, 0, 1, 1, "环线", (i + 1) + " 号站", NAME[i]); }
-    }
-    /** 蓝底白字的数字旗。 */
-    static void digit(Pen p, int x, int y, int z, int n) {
-        String[] k = switch (n) { case 1 -> new String[]{"square_top_left:white", "stripe_center:white", "stripe_bottom:white", "border:blue"}; case 2 -> new String[]{"stripe_top:white", "rhombus:blue", "stripe_downleft:white", "stripe_bottom:white", "border:blue"}; case 3 -> new String[]{"stripe_middle:white", "stripe_left:blue", "stripe_bottom:white", "stripe_right:white", "stripe_top:white", "border:blue"};
-            case 4 -> new String[]{"half_horizontal:white", "stripe_center:blue", "stripe_right:white", "stripe_middle:white", "border:blue"}; case 5 -> new String[]{"stripe_downright:white", "curly_border:blue", "square_bottom_left:white", "stripe_top:white", "stripe_bottom:white", "border:blue"}; default -> new String[]{"half_horizontal_bottom:white", "stripe_center:blue", "stripe_bottom:white", "stripe_middle:white", "stripe_left:white", "stripe_top:white", "border:blue"}; };
-        Txt.banner(p, x, y, z, "south", "blue", k);
+    /** 站名牌：全岛统一的地名牌，挂在两格高的石英横梁正面，横梁两端各多出一格。(x,z) 为牌面一层的正中，正面 +Z；y 为牌的下沿。 */
+    static void sign(Pen p, int x, int y, int z, int i) { int h = half(i); p.fill(x - h - 1, y, z - 1, x + h + 1, y + 1, z - 1, "smooth_quartz"); Board.gate(p, x - h, z, x + h, z, y, "south", NAME[i]); }
+    static int half(int i) { return NAME[i].length() > 4 ? 3 : 2; }
+    /** 站名门架：两根石英柱托起站名牌，铜板压顶，梁下净空四格，柱内侧各悬一盏灯。(x,z) 为牌面一层的正中，y 为地面。 */
+    static void portal(Pen p, int x, int y, int z, int i) { int h = half(i) + 1; for (int s = -1; s <= 1; s += 2) { int c = x + h * s, v = y; while (p.air(c, v, z - 1)) v--; p.fill(c, v + 1, z - 1, c, y + 4, z - 1, "quartz_pillar"); p.set(c, v + 1, z - 1, "chiseled_quartz_block"); } sign(p, x, y + 5, z, i); for (int a = -h - 1; a <= h + 1; a++) p.set(x + a, y + 7, z - 1, CU + "_slab[type=bottom]"); for (int s = -1; s <= 1; s += 2) p.set(x + (h - 1) * s, y + 4, z - 1, LAMP + "[hanging=true]"); }
+    /** 线路图：立在站台后沿、面向轨道，两根钢柱之间放一张长椅。(x,z) 为柱排正中，y 为台面；arm 为钢柱所在两格的栏杆，无需栏杆时为 null。 */
+    static void map(int x, int y, int z, String f, int i, String wood, String arm) {
+        Pen p = Pen.site(g, x, y, z, f).clear(-2, 1, 0, 2, 4, 0); float[] h = new float[5]; for (int a = -2; a <= 2; a++) { int c = G.col(p.wx(a, 0), p.wz(a, 0)); h[a + 2] = g.h[c]; g.h[c] = y; }
+        Board.route(g, x, z, f, NAME[i]); for (int a = -2; a <= 2; a++) g.h[G.col(p.wx(a, 0), p.wz(a, 0))] = h[a + 2]; Kit.bench(p, -1, 1, 0, 3, "south", wood); if (arm != null) for (int s = -2; s <= 2; s += 4) p.set(s, 1, 0, arm);
     }
     /** 站钟：直径 5 的发光圆盘，细指针指向 3 点整。 */
     static void clock(Pen p, int x, int y, int z) {

@@ -30,16 +30,20 @@ public final class Plan {
     public static final class Road { public final String id, name; public final double w; public final Spline sp; public final double[][] pts; Road(String id, String name, double w, double[][] p) { this.id = id; this.name = name; this.w = w; this.pts = p; this.sp = new Spline(p, false); } }
     public static final Road[] ROADS = {
         new Road("market", "集市弯街", 7, new double[][]{{36, 8, 79}, {56, 11, 79}, {74, 20, 78}, {89, 35, 75.5}, {100, 54, 73}, {107, 75, 70.5}, {112, 94, 68}, {114, 116, 67}}),
-        new Road("upper", "山坡上街", 6, new double[][]{{54, -40, 80}, {66, -36, 81}, {86, -31, 82.5}, {108, -21, 84}, {128, -2, 84.5}, {139, 22, 82}, {137, 46, 78.5}, {126, 66, 74}, {108, 76, 70.5}}),
+        new Road("upper", "山坡街", 6, new double[][]{{54, -40, 80}, {66, -36, 81}, {86, -31, 82.5}, {108, -21, 84}, {128, -2, 84.5}, {139, 22, 82}, {137, 46, 78.5}, {126, 66, 74}, {108, 76, 70.5}}),
         new Road("promenade", "滨海大道", 9, new double[][]{{-202, 138, 88}, {-190, 122, 84}, {-172, 113, 78}, {-152, 112, 72}, {-134, 114, 68}, {-112, 116, 67}, {-80, 118, 67}, {-40, 118, 67}, {0, 117, 67}, {45, 118, 67}, {90, 117, 67}, {128, 117, 67}, {148, 121, 68}, {168, 133, 72}, {186, 150, 77}, {204, 170, 80}}),
         new Road("west", "林荫河谷路", 6, new double[][]{{-36, 8, 79}, {-54, 9, 79}, {-68, 9, 79}, {-94, 8, 79}, {-108, 3, 79}, {-123, -12, 80}, {-135, -34, 81}, {-137, -60, 83}, {-126, -82, 85}, {-116, -96, 87}, {-112, -110, 88}, {-122, -128, 90}}),
         new Road("westS", "西岸南路", 5, new double[][]{{-106, 5, 79}, {-112, 28, 77}, {-114, 55, 74}, {-116, 85, 70}, {-114, 113, 67}}),
-        new Road("river", "河岸步道", 4, new double[][]{{-32, 26, 79}, {-46, 40, 76}, {-55, 56, 75}, {-60, 70, 75}, {-63, 84, 75}, {-62, 97, 71.5}, {-60, 114, 67}}),
+        new Road("river", "河岸步道", 4, new double[][]{{-32, 26, 79}, {-46, 40, 76}, {-50, 49, 75}, {-49, 57, 75}, {-46, 65, 75}, {-46, 72, 75}, {-53, 80, 74}, {-60, 89, 73}, {-62, 97, 71.5}, {-60, 114, 67}}),
         new Road("garden", "后山花园径", 4, new double[][]{{-52, -106, 82}, {-62, -114, 85.5}, {-62, -127, 88.5}, {-54, -139, 91}, {-24, -147, 92}, {20, -148, 92}, {58, -144, 92}, {80, -134, 90}, {90, -122, 88}, {94, -110, 85}, {92, -100, 83}}),
-        new Road("hill", "山丘盘道", 5, new double[][]{{124, -74, 83}, {138, -72, 86}, {150, -70, 88}, {166, -66, 89}, {184, -70, 93}, {190, -84, 97}, {176, -92, 100}, {162, -100, 103}, {164, -118, 107}, {172, -132, 110}, {182, -132, 111.5}, {186, -124, 112}}),
+        new Road("hill", "山丘盘道", 5, new double[][]{{128.5, -73.5, 83.5}, {138, -72, 86}, {150, -70, 88}, {166, -66, 89}, {184, -70, 93}, {190, -84, 97}, {176, -92, 100}, {162, -100, 103}, {164, -118, 107}, {172, -132, 110}, {182, -132, 111.5}, {186, -124, 112}}),
         new Road("eastlink", "轨旁步道", 4, new double[][]{{128, -2, 84.5}, {144, -14, 83}, {150, -34, 82}, {148, -54, 82}, {140, -70, 86}}),
         new Road("camp", "森林营地路", 4, new double[][]{{-135, -34, 81}, {-150, -34, 81}, {-164, -30, 82}, {-182, -14, 87}, {-192, 10, 89}, {-188, 36, 87}, {-174, 60, 82}, {-162, 82, 76}, {-146, 100, 71}, {-128, 112, 67.5}}),
-        new Road("alley", "台阶巷", 4, new double[][]{{88, 32, 75.8}, {91, 24, 77.5}, {92, 16, 79.5}, {95, 8, 80}, {98, -2, 80}, {99, -10, 81.5}, {100, -24, 83.5}})};
+        new Road("alley", "台阶巷", 4, new double[][]{{88, 32, 75.8}, {91, 24, 77.5}, {92, 16, 79.5}, {95, 8, 80}, {98, -2, 80}, {99, -10, 81.5}, {100, -24, 83.5}}),
+        new Road("backE", "后院东径", 4, new double[][]{{60, -121, 82}, {70, -120.5, 82.3}, {80, -117, 84}, {93, -112, 85.6}})};
+    /** 小径穿过轨道的平交道口：{x1, z1, x2, z2, 半宽}。 */
+    static final double[][] CROSSINGS = {{155, -33.5, 166, -33.5, 1.6}, {163, -5, 174, -4.4, 1.6}};
+    static boolean crossing(double x, double z) { for (double[] c : CROSSINGS) { double dx = c[2] - c[0], dz = c[3] - c[1], q = G.clamp(((x - c[0]) * dx + (z - c[1]) * dz) / (dx * dx + dz * dz), 0, 1); if (Math.hypot(x - c[0] - q * dx, z - c[1] - q * dz) <= c[4]) return true; } return false; }
 
     public record Station(String id, String name, double x, double z, String note) {}
     public static final Station[] STATIONS = {
@@ -53,9 +57,9 @@ public final class Plan {
         public double dist(double px, double pz) { double qx = Math.abs(px - x) - hw + corner, qz = Math.abs(pz - z) - hd + corner; return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - corner; }
     }
     public static final Pad[] PADS = {
-        new Pad("spawn", "迎宾广场", 0, 4, 45, 41, 79, 38, 1), new Pad("fore", "主楼前庭", 0, -40, 58, 14, 79, 6, 1), new Pad("main", "主楼", 0, -82, 60, 34, 82, 6, 1), new Pad("back", "主楼后院", 0, -122, 64, 14, 82, 6, 1),
+        new Pad("spawn", "中央广场", 0, 4, 45, 41, 79, 38, 1), new Pad("fore", "主楼前庭", 0, -40, 58, 14, 79, 6, 1), new Pad("main", "主楼", 0, -82, 60, 34, 82, 6, 1), new Pad("back", "主楼后院", 0, -122, 64, 14, 82, 6, 1),
         new Pad("festival", "节庆草坪", 97, -74, 31, 27, 83, 12, 3), new Pad("axisB", "铁路台地", 0, 58, 66, 14, 75, 6, 2), new Pad("axisA", "海阶台地", 0, 92, 52, 12, 71, 6, 2),
-        new Pad("port", "热气球起点", 188, -118, 17, 17, 112, 17, 13), new Pad("landing", "热气球终点", -206, 142, 16, 16, 88, 16, 14), new Pad("light", "灯塔岬角", 210, 180, 13, 13, 80, 13, 12),
+        new Pad("port", "热气球起点", 188, -118, 17, 17, 112, 17, 13), new Pad("landing", "热气球终点", -206, 142, 16, 16, 88, 16, 14), new Pad("light", "灯塔", 210, 180, 13, 13, 80, 13, 12),
         new Pad("harbor", "港湾广场", 122, 121, 31, 10, 67, 5, 2), new Pad("hotel", "海湾酒店", -152, 124, 25, 14, 69, 8, 3), new Pad("maze", "树篱迷宫", -114, -56, 20, 20, 82, 6, 9), new Pad("archery", "射箭场", -196, 48, 16, 22, 86, 7, 12), new Pad("camp", "森林营地", -206, -26, 15, 15, 91, 13, 12),
         new Pad("court", "泉庭", 96, 3, 9, 8, 80, 5, 1), new Pad("glass", "植物温室", -108, -86, 11, 8, 84, 4, 6), new Pad("mill", "水磨坊", -99, 25, 7, 7, 75, 4, 5), new Pad("windmill", "风车", -178, 90, 9, 9, 82, 9, 12)};
 
@@ -68,15 +72,15 @@ public final class Plan {
         new Plot("M0", "market", 52, 4, "south", 11, 12, 79, "花店（可进）"), new Plot("M1", "market", 63, 4, "south", 9, 11, 79, "民居"), new Plot("M2", "market", 75, 6, "south", 13, 13, 78, "面包咖啡馆（可进）"), new Plot("M3", "market", 84, 16, "south", 8, 9, 77, "民居"),
         new Plot("M4", "market", 95, 28, "west", 11, 12, 76, "书店（可进）"), new Plot("M5", "market", 100, 39, "west", 9, 11, 75, "民居"), new Plot("M6", "market", 106, 50, "west", 11, 12, 73, "玩具店（可进）"), new Plot("M7", "market", 110, 61, "west", 9, 10, 72, "民居"),
         // 集市弯街 南/西侧
-        new Plot("M8", "market", 53, 17, "north", 12, 12, 79, "旅人客栈（可进）"), new Plot("M9", "market", 65, 22, "north", 9, 10, 78, "民居"), new Plot("M10", "market", 73, 32, "north", 9, 11, 77, "裁缝铺（橱窗）"), new Plot("M11", "market", 86, 46, "east", 11, 11, 75, "陶艺坊（橱窗）"),
-        // 山坡上街 下侧
+        new Plot("M8", "market", 53, 17, "north", 12, 12, 79, "客栈（可进）"), new Plot("M9", "market", 65, 22, "north", 9, 10, 78, "民居"), new Plot("M10", "market", 73, 32, "north", 9, 11, 77, "裁缝铺（橱窗）"), new Plot("M11", "market", 86, 46, "east", 11, 11, 75, "陶艺坊（橱窗）"),
+        // 山坡街 下侧
         new Plot("U0", "upper", 69, -28, "north", 9, 10, 81, "民居"), new Plot("U1", "upper", 80, -26, "north", 9, 11, 82, "民居"), new Plot("U2", "upper", 91, -21, "north", 11, 12, 83, "音乐厅（可进）"), new Plot("U4", "upper", 111, -3, "north", 11, 11, 84, "民居"), new Plot("U5", "upper", 127, 11, "east", 10, 11, 83, "民居"), new Plot("U6", "upper", 128, 23, "east", 11, 12, 82, "画廊（可进）"), new Plot("U7", "upper", 133, 35, "east", 9, 10, 80, "民居"), new Plot("U8", "upper", 129, 48, "east", 10, 9, 78, "民居"),
-        // 山坡上街 上侧
+        // 山坡街 上侧
         new Plot("U9", "upper", 97, -34, "south", 11, 11, 83, "民居"), new Plot("U10", "upper", 109, -33, "south", 10, 11, 84, "民居"), new Plot("U11", "upper", 121, -23, "south", 11, 13, 84, "民居"), new Plot("U12", "upper", 139, 2, "west", 11, 11, 84, "民居"), new Plot("U13", "upper", 143, 14, "west", 9, 10, 83, "民居"), new Plot("U14", "upper", 145, 26, "west", 11, 12, 82, "民居"), new Plot("U15", "upper", 145, 38, "west", 9, 10, 80, "民居"), new Plot("U16", "upper", 142, 51, "west", 11, 11, 78, "民居"),
         // 三岔口与港湾
-        new Plot("H0", "market", 119, 81, "west", 15, 13, 70, "钟楼游戏厅（可进）"), new Plot("H1", "promenade", 62, 111, "south", 11, 10, 67, "海鲜餐厅（可进）"), new Plot("H2", "promenade", 75, 111, "south", 12, 10, 67, "潜水用品店（橱窗）"), new Plot("H3", "promenade", 88, 111, "south", 11, 10, 67, "民居"), new Plot("H4", "promenade", 100, 111, "south", 9, 10, 67, "冰淇淋店（可进）"), new Plot("H5", "promenade", 128, 111, "south", 13, 9, 67, "渔市仓库"), new Plot("H6", "promenade", 142, 112, "south", 11, 10, 67, "船具行"),
+        new Plot("H0", "market", 119, 81, "west", 15, 13, 70, "游戏厅（可进）"), new Plot("H1", "promenade", 62, 111, "south", 11, 10, 67, "海鲜餐厅（可进）"), new Plot("H2", "promenade", 75, 111, "south", 12, 10, 67, "潜水店（橱窗）"), new Plot("H3", "promenade", 88, 111, "south", 11, 10, 67, "民居"), new Plot("H4", "promenade", 100, 111, "south", 9, 10, 67, "冰淇淋店（可进）"), new Plot("H5", "promenade", 128, 111, "south", 13, 9, 67, "渔市仓库"), new Plot("H6", "promenade", 142, 112, "south", 11, 10, 67, "船具行"),
         // 西岸村舍
-        new Plot("W0", "westS", -117, 20, "east", 10, 10, 78, "村舍"), new Plot("W1", "westS", -119, 36, "east", 9, 10, 76, "村舍"), new Plot("W2", "westS", -120, 56, "east", 11, 10, 74, "村舍"), new Plot("W3", "westS", -107, 44, "west", 9, 9, 75, "村舍"), new Plot("W4", "westS", -109, 66, "west", 10, 9, 73, "陶土小院")};
+        new Plot("W0", "westS", -117, 20, "east", 10, 10, 78, "村舍"), new Plot("W1", "westS", -119, 36, "east", 9, 10, 76, "村舍"), new Plot("W2", "westS", -120, 56, "east", 11, 10, 74, "村舍"), new Plot("W3", "westS", -107, 44, "west", 9, 9, 75, "村舍"), new Plot("W4", "westS", -109, 66, "west", 10, 9, 73, "陶土坊")};
     /** 外海岛屿。kind: hill 丘岛 / stack 海蚀柱 / bar 沙洲 / atoll 环礁 / reef 礁石群；rx、rz 半径，rot 旋转角，h 海面以上高度。 */
     public record Isle(String kind, double x, double z, double rx, double rz, double rot, double h) {}
     public static final Isle[] ISLES = {

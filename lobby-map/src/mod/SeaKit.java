@@ -27,8 +27,6 @@ final class SeaKit {
     /** 自 y 向下砌到实地（穿过水与空气）。 */
     static void pile(Pen w, int x, int y, int z, String m) { for (int q = y; q > G.Y0 && (w.air(x, q, z) || !w.get(x, q, z).getFluidState().isEmpty()); q--) w.set(x, q, z, m); }
 
-    /** 观海望远镜。 */
-    static void scope(Pen w, int x, int y, int z, String look) { w.set(x, y, z, "andesite_wall"); w.set(x, y + 1, z, "waxed_oxidized_lightning_rod[facing=" + look + "]"); }
     /** 躺椅：头枕 + 两格椅面，look 为脚的朝向。 */
     static void lounger(Pen w, int x, int y, int z, String look, String color) {
         int dx = look.equals("east") ? 1 : look.equals("west") ? -1 : 0, dz = look.equals("south") ? 1 : look.equals("north") ? -1 : 0; String back = switch (look) { case "south" -> "north"; case "north" -> "south"; case "east" -> "west"; default -> "east"; };
@@ -49,10 +47,11 @@ final class SeaKit {
     /** 水量：9 为水源，8 为下落水柱，1..7 为流动水，0 为无水。 */
     static int amount(G g, int x, int y, int z) { net.minecraft.world.level.block.state.BlockState s = g.get(x, y, z); if (!G.name(s).equals("water")) return 0; int l = Integer.parseInt(G.prop(s, "level")); return l == 0 ? 9 : l >= 8 ? 8 : 8 - l; }
 
-    /** 回旋楼梯：以半砖每 45° 升半格，rise 为每圈升高（取 4）；f0、f1 为起止脚底高度，start 为起步方位（0 东 90 南 180 西 270 北），dir=1 俯视顺时针上行。画笔原点为塔心。 */
-    static void spiral(Pen w, int f0, int f1, java.util.function.IntToDoubleFunction radius, double rise, double start, int dir, String wood, String core) {
-        for (int y = f0; y < f1; y++) w.set(0, y, 0, (y - f0) % 4 == 2 ? "ochre_froglight" : core);
-        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) { double r = Math.hypot(x, z); if (r < .5) continue; double a = (Math.toDegrees(Math.atan2(z, x)) - start) * dir; int bin = Math.floorMod((int) Math.floor((a + 22.5) / 45), 8);
-            for (double f = f0 + bin * rise / 8; f < f1; f += rise) { int y = (int) Math.floor(f); boolean half = f - y > .25; if (r > radius.applyAsDouble(half ? y : y - 1)) continue; if (f < f0 + .25) continue; w.set(x, half ? y : y - 1, z, wood + "_slab[type=" + (half ? "bottom" : "top") + "]"); } }
+    /** 回旋楼梯：以半砖逐级升半格，rise 为每圈升高；f0、f1 为起止脚底高度，start 为起步方位（0 东 90 南 180 西 270 北），dir=1 俯视顺时针上行。首圈梯下净高不足三格处以 base 砌实。画笔原点为塔心。 */
+    static void spiral(Pen w, int f0, int f1, java.util.function.IntToDoubleFunction radius, double rise, double start, int dir, String wood, String core, String base) {
+        for (int y = f0; y < f1; y++) w.set(0, y, 0, (y - f0) % 4 == 2 ? "ochre_froglight" : core); double step = 180 / rise;
+        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) { double r = Math.hypot(x, z); if (r < .5) continue; double a = ((Math.toDegrees(Math.atan2(z, x)) - start) * dir + step / 2 + 1080) % 360;
+            for (double t = a / step + 1e-6; ; t += 360 / step) { double f = f0 + Math.floor(t) / 2; if (f >= f1) break; int y = (int) Math.floor(f); boolean half = f - y > .25, low = f < f0 + 3.25; if (f < f0 + .25 || r > radius.applyAsDouble(half ? y : y - 1)) continue;
+                w.set(x, half ? y : y - 1, z, !half && low ? wood + "_planks" : wood + "_slab[type=" + (half ? "bottom" : "top") + "]"); if (low) for (int q = f0; q < (half ? y : y - 1); q++) w.set(x, q, z, base); } }
     }
 }

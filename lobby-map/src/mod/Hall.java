@@ -5,7 +5,7 @@ import lobby.*;
 /** 主楼外形：玻璃拱顶中庭、两翼展厅、转角观景塔、中央塔楼与后侧温室。局部坐标原点 (0,82,-48)，正面朝南。 */
 public final class Hall {
     static G g; static Pen p;
-    static final String W = "smooth_quartz", TR = "smooth_sandstone", TC = "cut_sandstone", PL = "polished_andesite", CU = "waxed_oxidized_cut_copper", GL = "glass";
+    static final String W = "smooth_quartz", TR = "smooth_sandstone", TC = "cut_sandstone", PL = "polished_andesite", CU = "waxed_oxidized_cut_copper", GL = "glass", RAIL = "warped_fence";
     static final int F2 = 7, EAVE = 15, BACK = -58;
 
     public static void build(G gg, Terrain t) {
@@ -18,7 +18,7 @@ public final class Hall {
     static void site() {
         p.clear(-59, 1, -70, 59, 72, 0); p.fill(-59, -3, -68, 59, -1, 0, "stone"); p.fill(-59, 0, -68, 59, 0, 0, "~smooth_stone*4|polished_andesite*4|andesite"); p.markRect(-59, -68, 59, 0, G.PLAZA);
         for (int x = -59; x <= 59; x++) { p.fill(x, -3, 0, x, -1, 0, Math.floorMod(x, 6) == 0 ? "smooth_sandstone" : "~stone_bricks*4|polished_andesite|andesite"); p.set(x, 0, 0, TC); if (Math.abs(x) > 15) { boolean post = Math.floorMod(Math.abs(x) - 17, 6) == 0; p.set(x, 1, 0, post ? TC : "sandstone_wall"); if (post) p.set(x, 2, 0, "lantern"); } }
-        for (int i = 0; i < 3; i++) for (int x = -14; x <= 14; x++) { int z = 3 - i, y = i - 2; p.fill(x, -3, z, x, y - 1, z, "stone_bricks"); boolean gd = x == 0; p.set(x, y, z, (gd ? "smooth_quartz" : Math.abs(x) == 14 ? PL : TR) + "_stairs[facing=north]"); g.mark(p.wx(x, z), p.wz(x, z), G.PLAZA); }
+        for (int i = 0; i < 3; i++) for (int x = -14; x <= 14; x++) { int z = 3 - i, y = i - 2; p.fill(x, -3, z, x, y - 1, z, "stone_bricks"); p.set(x, y, z, (Math.abs(x) == 14 ? PL : Math.abs(x) <= 2 ? CU : TR) + "_stairs[facing=north]"); g.mark(p.wx(x, z), p.wz(x, z), G.PLAZA); }
         for (int s = -1; s <= 1; s += 2) { p.fill(15 * s, -2, 0, 15 * s, 0, 3, TC); p.fill(16 * s, -2, 0, 16 * s, 0, 3, TC); for (int z = 0; z <= 3; z += 3) { p.set(15 * s, 1, z, TC); p.set(16 * s, 1, z, TC); } p.fill(15 * s, 1, 1, 16 * s, 1, 2, "smooth_sandstone_slab"); p.set(15 * s, 2, 3, "lantern"); p.set(15 * s, 2, 0, TC); p.set(16 * s, 2, 0, TC); p.set(15 * s, 3, 0, "lantern"); }
     }
 
@@ -50,8 +50,8 @@ public final class Hall {
         for (int c : new int[]{0, -9, 9}) { int hw = c == 0 ? 3 : 2, h = 3; for (int x = -hw - 1; x <= hw + 1; x++) for (int v = 0; v <= h + hw + 1; v++) { double d = v < h ? Math.abs(x) : Math.hypot(x, (v - h) * (hw == 3 ? 1.35 : 1.1)); int y = 1 + v; if (y > F2 - 1) continue; if (d <= hw + .35) p.set(c + x, y, z, "air"); else if (d <= hw + 1.35) p.set(c + x, y, z, TC); } }
     }
     static void clock(Pen q, int cx, int cy, int z, double r) {
-        int n = (int) Math.ceil(r); for (int x = -n; x <= n; x++) for (int y = -n; y <= n; y++) { double d = Math.hypot(x, y); if (d > r + .3) continue; q.set(cx + x, cy + y, z, d > r - .75 ? "gold_block" : d > r - 1.7 ? W : "white_concrete"); q.set(cx + x, cy + y, z - 1, d > r - .75 ? W : "sea_lantern"); } for (int i = 0; i < 12; i++) { double a = Math.toRadians(i * 30); q.set(cx + (int) Math.round(Math.sin(a) * (r - 1.35)), cy + (int) Math.round(Math.cos(a) * (r - 1.35)), z, i % 3 == 0 ? "polished_blackstone" : "gray_concrete"); }
-        q.set(cx, cy, z, "gold_block"); q.set(cx, cy + 1, z, "polished_blackstone"); q.set(cx, cy + 2, z, "polished_blackstone"); q.set(cx, cy + 3, z, "polished_blackstone"); q.set(cx + 1, cy + 1, z, "polished_blackstone"); q.set(cx + 2, cy + 1, z, "polished_blackstone");
+        int n = (int) Math.ceil(r); for (int x = -n; x <= n; x++) for (int y = -n; y <= n; y++) { double d = Math.hypot(x, y); if (d > r + .3) continue; q.set(cx + x, cy + y, z, d > r - .75 ? "gold_block" : d > r - 1.7 ? W : "white_concrete"); q.set(cx + x, cy + y, z - 1, d > r - .75 ? "gold_block" : "sea_lantern"); } for (int i = 0; i < 12; i++) { double a = Math.toRadians(i * 30); for (int k = 0; k < 2; k++) q.set(cx + (int) Math.round(Math.sin(a) * (r - 1.35)), cy + (int) Math.round(Math.cos(a) * (r - 1.35)), z - k, i % 3 == 0 ? "polished_blackstone" : "gray_concrete"); }
+        for (int k = 0; k < 2; k++) { q.set(cx, cy, z - k, "gold_block"); q.fill(cx, cy + 1, z - k, cx, cy + 3, z - k, "polished_blackstone"); q.fill(cx + 1, cy + 1, z - k, cx + 2, cy + 1, z - k, "polished_blackstone"); }
     }
 
     // ---------- 两翼（东翼坐标，西翼镜像） ----------
@@ -74,10 +74,11 @@ public final class Hall {
     // ---------- 转角观景塔 ----------
     static final int TX = 52, TZ = -13;
     static void corner(Pen q) {
-        int top = 27; q.tube(TX, 1, top, TZ, 4.6, 5.6, W); q.tube(TX, 1, 2, TZ, 4.6, 5.6, PL); for (int y : new int[]{F2, EAVE, 22}) { q.tube(TX, y, y, TZ, 4.6, 5.6, TR); } q.tube(TX, EAVE + 1, EAVE + 1, TZ, 5.7, 6.5, "smooth_sandstone_slab"); q.cyl(TX, 1, top, TZ, 4.4, "air"); q.disc(TX, 0, TZ, 4.5, "polished_diorite");
+        int top = 27; q.tube(TX, 1, top, TZ, 4.6, 5.6, W); q.tube(TX, 1, 2, TZ, 4.6, 5.6, PL); for (int y : new int[]{F2, EAVE, 22}) { q.tube(TX, y, y, TZ, 4.6, 5.6, TR); } q.tube(TX, EAVE + 1, EAVE + 1, TZ, 5.7, 6.5, "smooth_sandstone_slab"); q.cyl(TX, 1, top, TZ, 4.5, "air"); q.disc(TX, 0, TZ, 4.5, "polished_diorite");
         for (int k = 0; k < 8; k++) { double a = Math.toRadians(k * 45); int x = TX + (int) Math.round(Math.sin(a) * 5.2), z = TZ + (int) Math.round(Math.cos(a) * 5.2); for (int y0 : new int[]{3, 10, 17}) { if (x < 48 && z < -10 && y0 < 17) continue; q.fill(x, y0, z, x, y0 + 2, z, "light_blue_stained_glass"); } }
         // 观景廊
-        q.tube(TX, 22, 22, TZ, 3.4, 7.4, TR); q.tube(TX, 21, 21, TZ, 5.7, 6.6, "smooth_quartz_slab[type=top]"); for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) if (Math.hypot(x, z) <= 7.41 && (Math.hypot(Math.abs(x) + 1, z) > 7.41 || Math.hypot(x, Math.abs(z) + 1) > 7.41)) q.set(TX + x, 23, TZ + z, "sandstone_wall"); q.tube(TX, 23, 27, TZ, 4.6, 5.6, "air"); for (int k = 0; k < 8; k++) { double a = Math.toRadians(k * 45 + 22.5); int x = TX + (int) Math.round(Math.sin(a) * 5), z = TZ + (int) Math.round(Math.cos(a) * 5); q.fill(x, 23, z, x, 26, z, "quartz_pillar"); q.set(x, 27, z, "chiseled_quartz_block"); }
+        q.tube(TX, 22, 22, TZ, 3.4, 7.4, TR); q.tube(TX, 21, 21, TZ, 5.7, 6.6, "smooth_quartz_slab[type=top]"); for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) { double r = Math.hypot(x, z); if (r > 7.41 && r < 7.85) q.set(TX + x, 22, TZ + z, TR); if (r < 7.85 && (r > 7.41 || Math.hypot(Math.abs(x) + 1, z) > 7.41 || Math.hypot(x, Math.abs(z) + 1) > 7.41)) q.set(TX + x, 23, TZ + z, RAIL); } // 护栏沿圆周逐格相接
+        q.tube(TX, 23, 27, TZ, 4.6, 5.6, "air"); for (int k = 0; k < 8; k++) { double a = Math.toRadians(k * 45 + 22.5); int x = TX + (int) Math.round(Math.sin(a) * 5), z = TZ + (int) Math.round(Math.cos(a) * 5); q.fill(x, 23, z, x, 26, z, "quartz_pillar"); q.set(x, 27, z, "chiseled_quartz_block"); }
         q.tube(TX, 28, 28, TZ, 4.2, 6.6, W); q.tube(TX, 29, 29, TZ, 5.4, 7.3, "smooth_sandstone_slab"); Kit.dome(q, TX, 29, TZ, 6.2, 7, "~waxed_oxidized_cut_copper*4|waxed_oxidized_copper*1.5", "gold_block", 8, 0); q.fill(TX, 36, TZ, TX, 38, TZ, "gold_block"); q.set(TX, 39, TZ, "waxed_oxidized_lightning_rod"); q.set(TX, 40, TZ, "waxed_oxidized_lightning_rod");
         q.disc(TX, 28, TZ, 4.3, W); q.set(TX, 27, TZ, "iron_chain"); q.set(TX, 26, TZ, "lantern[hanging=true]");
     }
@@ -86,7 +87,7 @@ public final class Hall {
     static void portico(Pen q) {
         // 中央高柱廊（一半）与上层露台
         for (int x : new int[]{5, 11, 16}) { q.fill(x, 1, -1, x, 6, -1, "quartz_pillar"); q.set(x, 1, -1, "chiseled_quartz_block"); q.set(x, 6, -1, "chiseled_quartz_block"); for (String[] d : new String[][]{{"1", "0", "west"}, {"-1", "0", "east"}, {"0", "1", "north"}, {"0", "-1", "south"}}) q.set(x + Integer.parseInt(d[0]), 6, -1 + Integer.parseInt(d[1]), "smooth_quartz_stairs[half=top,facing=" + d[2] + "]"); }
-        q.fill(0, F2, -5, 17, F2, 0, W); q.fill(0, F2, 0, 17, F2, 0, TR); q.fill(17, F2, -5, 17, F2, 0, TR); q.fill(0, F2 + 1, 0, 17, F2 + 1, 0, "sandstone_wall"); q.fill(17, F2 + 1, -5, 17, F2 + 1, 0, "sandstone_wall"); for (int x : new int[]{5, 11, 17}) { q.set(x, F2 + 1, 0, TC); q.set(x, F2 + 2, 0, "lantern"); } q.fill(0, F2 - 1, 0, 4, F2 - 1, 0, "smooth_quartz_slab[type=top]"); for (int x : new int[]{2, 8, 14}) { q.set(x, 6, -3, "iron_chain"); q.set(x, 5, -3, "lantern[hanging=true]"); }
+        q.fill(0, F2, -5, 17, F2, 0, W); q.fill(0, F2, 0, 17, F2, 0, TR); q.fill(17, F2, -5, 17, F2, 0, TR); q.fill(0, F2 + 1, 0, 17, F2 + 1, 0, RAIL); q.fill(17, F2 + 1, -5, 17, F2 + 1, 0, RAIL); Kit.bench(q, 7, F2 + 1, -5, 3, "south", "birch"); for (int x : new int[]{5, 11, 17}) { q.set(x, F2 + 1, 0, TC); q.set(x, F2 + 2, 0, "lantern"); } q.fill(0, F2 - 1, 0, 4, F2 - 1, 0, "smooth_quartz_slab[type=top]"); for (int x : new int[]{2, 8, 14}) { q.set(x, 6, -3, "iron_chain"); q.set(x, 5, -3, "lantern[hanging=true]"); }
         // 两翼步廊
         for (int x = 18; x <= 46; x++) { q.set(x, 6, -6, TR); q.set(x, 7, -5, Kit.TEAL.stair("north", false)); q.set(x, 7, -6, Kit.TEAL.full()); q.set(x, 8, -6, Kit.TEAL.stair("north", false)); q.set(x, 8, -7, Kit.TEAL.full()); q.set(x, 8, -8, Kit.TEAL.full()); q.set(x, 9, -7, Kit.TEAL.slab("bottom")); q.set(x, 9, -8, Kit.TEAL.slab("bottom")); q.set(x, 8, -9, Kit.TEAL.full()); q.set(x, 7, -7, W); q.set(x, 7, -8, W); q.set(x, 7, -9, W); if ((x - 18) % 4 == 2) { q.fill(x, 1, -6, x, 5, -6, "quartz_pillar"); q.set(x, 1, -6, "chiseled_quartz_block"); q.set(x + 1, 5, -6, "smooth_quartz_stairs[half=top,facing=west]"); q.set(x - 1, 5, -6, "smooth_quartz_stairs[half=top,facing=east]"); } if ((x - 18) % 8 == 4) q.set(x, 6, -8, "lantern[hanging=true]"); }
         // 前廊花箱
@@ -107,11 +108,11 @@ public final class Hall {
 
     // ---------- 后侧温室 ----------
     static void apse() {
-        int z = BACK; for (int x = -16; x <= 16; x++) for (int y = 1; y <= CY + 17; y++) { double r = Math.hypot(x, y - CY); if (y >= CY && r > R - .5) continue; double q = y < CY + 1 ? Math.abs(x) : Math.hypot(x, y - CY - 1); boolean win = y > F2 + 2 && q < 12.4, rim = y > F2 + 1 && q < 13.5; double an = Math.toDegrees(Math.atan2(y - CY - 1, x)); boolean mull = y <= CY ? Math.floorMod(x, 4) == 0 : Math.abs(((an + 11.25) % 22.5) - 11.25) * Math.PI / 180 * q < .56 || Math.abs(q - 6.5) < .5; p.set(x, y, z, win ? mull ? W : GL : rim ? TR : y == 1 ? PL : y == F2 || y == F2 + 1 ? TR : W); }
+        int z = BACK; for (int x = -16; x <= 16; x++) for (int y = 1; y <= CY + 17; y++) { double r = Math.hypot(x, y - CY); if (y >= CY && r > R - .5) continue; double q = y < CY + 1 ? Math.abs(x) : Math.hypot(x, y - CY - 1); boolean win = y > F2 + 1 && q < 12.4, rim = y > F2 && q < 13.5; double an = Math.toDegrees(Math.atan2(y - CY - 1, x)); boolean mull = y <= CY ? Math.floorMod(x, 4) == 2 : Math.abs(((an + 11.25) % 22.5) - 11.25) * Math.PI / 180 * q < .56 || Math.abs(q - 6.5) < .5; p.set(x, y, z, win ? mull ? W : GL : rim ? TR : y == 1 ? PL : y == F2 || y == F2 + 1 ? TR : W); }
         // 半圆玻璃花厅
         double rr = 9.6; for (int x = -11; x <= 11; x++) for (int zz = z - 11; zz < z; zz++) { double d = Math.hypot(x, zz - z); if (d > rr + 1) continue; if (d > rr - .55 && d <= rr + .5) { double a = Math.toDegrees(Math.atan2(x, z - zz)); boolean rib = Math.abs(((a + 90 + 9) % 18) - 9) * Math.PI / 180 * d < .62; for (int y = 1; y <= 6; y++) p.set(x, y, zz, y == 1 ? TC : y == 6 ? CU : rib ? W : GL); } p.set(x, 0, zz, d <= rr + .5 ? "~polished_diorite*2|calcite" : "smooth_stone"); }
         for (int x = -11; x <= 11; x++) for (int zz = z - 11; zz < z; zz++) for (int y = 0; y <= 7; y++) { double d = Math.sqrt(x * x + (zz - z) * (zz - z) + y * y * 2.1); if (d > rr + .5 || d < rr - .75) continue; double a = Math.toDegrees(Math.atan2(x, z - zz)); boolean rib = Math.abs(((a + 90 + 9) % 18) - 9) * Math.PI / 180 * Math.hypot(x, zz - z) < .6; p.set(x, 7 + y, zz, rib ? CU : GL); }
         // 通向后院的门
-        for (int s = -1; s <= 1; s += 2) for (int y = 1; y <= 4; y++) for (int x = 12; x <= 14; x++) p.set(x * s, y, z, "air"); for (int y = 1; y <= 5; y++) for (int x = -3; x <= 3; x++) p.set(x, y, z, "air"); for (int y = 1; y <= 4; y++) for (int x = -1; x <= 1; x++) for (int zz = z - 11; zz <= z - 9; zz++) p.set(x, y, zz, "air"); for (int x = -2; x <= 2; x++) p.set(x, 5, z - 10, TC); for (int y = 1; y <= 4; y++) for (int s = -1; s <= 1; s += 2) p.set(2 * s, y, z - 9, TC);
+        for (int s = -1; s <= 1; s += 2) for (int y = 1; y <= 4; y++) for (int x = 12; x <= 14; x++) p.set(x * s, y, z, "air"); for (int y = 1; y <= 5; y++) for (int x = -3; x <= 3; x++) p.set(x, y, z, "air"); for (int y = 1; y <= 4; y++) for (int x = -1; x <= 1; x++) for (int zz = z - 11; zz <= z - 9; zz++) p.set(x, y, zz, "air"); for (int x = -2; x <= 2; x++) p.set(x, 5, z - 10, TC); for (int y = 1; y <= 4; y++) for (int s = -1; s <= 1; s += 2) p.set(2 * s, y, z - 9, TC); for (int x = -2; x <= 2; x++) p.set(x, 0, z - 11, Math.abs(x) == 2 ? TC : Garden.PAVE); // 门外一格铺装，与后院横路相接
     }
 }

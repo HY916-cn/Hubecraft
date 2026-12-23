@@ -10,7 +10,7 @@ final class MarketToys {
     static void build(G g, Pen p) {
         MarketKit.lot(p, -5, -11, 5, 0, 24, "stone_bricks*3|andesite", "birch_planks");
         shell(p); front(p); bear(p); for (int k = -1; k <= 1; k += 2) p.fill(2 * k, 1, -10, 3 * k, 3, -10, WH); railway(p); counter(p); balloons(p);
-        Meta.add("shop", "发条玩具铺", p.wx(0, -2) + .5, p.wy(1), p.wz(0, -2) + .5, -90, "积木搭成的店面，里面坐着一只大布熊");
+        Meta.add("shop", "玩具店", p.wx(0, -2) + .5, p.wy(1), p.wz(0, -2) + .5, -90, "积木搭成的店面，里面坐着一只大布熊");
     }
 
     static void shell(Pen p) {
@@ -35,9 +35,9 @@ final class MarketToys {
         // 上层绿积木与圆窗、四色小窗、山墙星星
         p.fill(-2, 6, 0, 2, 10, 1, "lime_concrete"); p.fill(-1, 7, 1, 1, 9, 1, "glass_pane"); p.fill(-1, 7, 0, 1, 9, 0, "air"); for (int s : new int[]{-1, 1}) { String f = s < 0 ? "west" : "east"; p.set(s, 7, 1, "lime_concrete_stairs[facing=" + f + "]"); p.set(s, 9, 1, "lime_concrete_stairs[facing=" + f + ",half=top]"); String[] q = {"red", "yellow", "light_blue", "orange"}; for (int i = 0; i < 4; i++) p.set(s * (3 + i % 2), 7 + i / 2, 0, q[i] + "_stained_glass"); }
         for (int[] c : new int[][]{{0, 12}, {-1, 12}, {1, 12}, {0, 13}, {0, 11}}) p.set(c[0], c[1], 0, "yellow_concrete");
-        Txt.wall(p, 0, 4, 2, "south", BI, "red", true, "", "发条玩具铺"); Txt.wallHang(p, 5, 6, 1, "east", BI, "red", true, "", "发条", "玩具铺");
-        // 门边棒棒糖灯
-        for (int s : new int[]{-1, 1}) { p.set(s * 2, 0, 2, "smooth_quartz"); for (int y = 1; y <= 3; y++) p.set(s * 2, y, 2, "end_rod[facing=up]"); p.set(s * 2, 4, 2, "pearlescent_froglight"); }
+        Board.plate(p, -1, 2, 1, 2, 4, "south", "玩具店");
+        // 门边棒棒糖灯，灯头低于门牌
+        for (int s : new int[]{-1, 1}) { p.set(s * 2, 0, 2, "smooth_quartz"); p.set(s * 2, 1, 2, "end_rod[facing=up]"); p.set(s * 2, 2, 2, "pearlescent_froglight"); }
     }
 
     static void blob(Pen p, double cx, double cy, double cz, double rx, double ry, double rz, String m) { for (int x = (int) Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) for (int y = (int) Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (int z = (int) Math.floor(cz - rz); z <= Math.ceil(cz + rz); z++) { double a = (x - cx) / rx, b = (y - cy) / ry, c = (z - cz) / rz; if (a * a + b * b + c * c <= 1) p.set(x, y, z, m); } }
@@ -56,7 +56,7 @@ final class MarketToys {
         train(p, -4, 5, -7, 4); for (int s : new int[]{-1, 1}) p.set(s * 4, 5, -11, "black_concrete");
         // 沙盘
         for (int x = -4; x <= -2; x++) for (int z = -5; z <= -2; z++) { p.set(x, 1, z, "moss_block"); boolean n = z == -5, q = z == -2, w = x == -4, e = x == -2; if (x == -3 && !n && !q) continue; p.set(x, 2, z, "rail[shape=" + (n && w ? "south_east" : n && e ? "south_west" : q && w ? "north_east" : q && e ? "north_west" : n || q ? "east_west" : "north_south") + "]"); }
-        for (int z = -5; z <= -2; z++) p.flap(-1, 1, z, BI, "east"); p.set(-3, 2, -4, "mossy_cobblestone"); p.set(-3, 3, -4, "potted_spruce_sapling"); p.set(-3, 2, -3, WH); p.set(-3, 3, -3, "red_concrete_slab"); train(p, -4, 2, -4, 1);
+        for (int z = -5; z <= -2; z++) p.flap(-1, 1, z, BI, "east"); p.set(-3, 2, -4, "potted_spruce_sapling"); p.set(-3, 2, -3, "potted_cherry_sapling"); train(p, -4, 2, -4, 1);
         for (int z = -5; z <= -2; z++) Txt.shelf(p, -4, 3, z, "east", BI, new String[][]{{"minecart", "chest_minecart", "furnace_minecart"}, {"slime_ball", "ender_pearl", "fire_charge"}, {"oak_boat", "birch_boat", "cherry_boat"}, {"music_disc_cat", "goat_horn", "music_disc_chirp"}}[z + 5]);
     }
     /** 小火车：车头朝 -Z，后接 n 节货厢。 */
@@ -65,9 +65,9 @@ final class MarketToys {
     }
 
     static void counter(Pen p) {
-        // 柜台、包好的礼物与墙上的小玩具
+        // 柜台、台上的铜傀儡与墙上的小玩具
         for (int z = -5; z <= -2; z++) { p.set(3, 1, z, "stripped_birch_wood"); Txt.shelf(p, 2, 1, z, "west", BI, new String[][]{{"red_dye", "yellow_dye", "blue_dye"}, {"cookie", "honey_bottle", "cookie"}, {"clock", "compass", "spyglass"}, {"egg", "blue_egg", "brown_egg"}}[z + 5]); Txt.shelf(p, 4, 3, z, "west", BI, new String[][]{{"diamond", "emerald", "amethyst_shard"}, {"rabbit_foot", "feather", "bone"}, {"firework_rocket", "firework_star", "paper"}, {"wooden_sword", "bow", "shield"}}[z + 5]); }
-        p.set(3, 2, -5, "pink_glazed_terracotta"); p.set(3, 2, -4, "decorated_pot"); p.set(3, 2, -2, "yellow_candle[candles=4,lit=true]");
+        p.set(3, 2, -3, "waxed_copper_golem_statue[copper_golem_pose=star,facing=west]");
         // 熊两侧的积木台阶
         int[] h = {3, 3, 2, 2, 1}; for (int s : new int[]{-1, 1}) for (int i = 0; i < 5; i++) for (int y = 1; y <= h[i]; y++) p.set(s * 4, y, -10 + i, con(MarketKit.hash(p, s * 4, y, -10 + i, 83) % 7));
         // 跳房子地砖

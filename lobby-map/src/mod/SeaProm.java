@@ -11,12 +11,12 @@ final class SeaProm {
     static int line(int x) { return x < -28 ? 123 : 122; }
 
     static void build(G g, Terrain t) {
-        Pen w = SeaKit.world(g); wall(g, w); for (int c : STEPS) steps(g, w, c, line(c)); for (int c : BAYS) bay(g, w, c); for (int x : LAMPS) SeaPier.lamp(w, x, 69, line(x), true); green(g, w); cove(g, w); hill(g, w);
-        Meta.add("view", "滨海大道观海台", 15.5, 68, 124.5, 0, "海堤外挑的小平台，长椅正对栈桥与摩天轮");
+        Pen w = SeaKit.world(g); wall(g, w); for (int c : STEPS) steps(g, w, c, line(c)); for (int c : BAYS) bay(g, w, c); for (int x : LAMPS) SeaPier.lamp(w, x, 69, line(x), true); green(g, w); cove(g, w); hill(g, w); Board.gate(g, -33, 122, "north", "沙滩"); // 牌立在 -26 台阶西侧
+        Meta.add("view", "滨海大道观海台", 15.5, 68, 124.5, 0, "海堤外挑的小平台，正对沙滩与海湾");
     }
 
     static void wall(G g, Pen w) {
-        for (int x = -77; x <= 90; x++) { if (Math.abs(x) <= 9) continue; int z = line(x); for (int q = 121; q <= z; q++) if ((g.occ(x, q) & G.ROAD) == 0) { w.set(x, 67, q, "polished_andesite"); w.clear(x, 68, q, x, 72, q); }
+        for (int x = -77; x <= 90; x++) { if (Math.abs(x) <= 9) continue; int z = line(x); for (int q = 121; q <= z; q++) if ((g.occ(x, q) & G.ROAD) == 0) { w.fill(x, Math.min(g.hi(x, q), 66), q, x, 66, q, "sandstone"); w.set(x, 67, q, "polished_andesite"); w.clear(x, 68, q, x, 72, q); g.h[G.col(x, q)] = 67; }
             course(g, w, x, z, x == -77 || Math.floorMod(x, 6) == 0); }
     }
     /** 一列海堤：石砌墙身、砂岩压顶与矮墙，post 处加壁柱。 */
@@ -28,11 +28,11 @@ final class SeaProm {
     static void steps(G g, Pen w, int c, int z) {
         int n = 67 - g.hi(c, z + 5); for (int x = c - 3; x <= c + 3; x++) { boolean side = Math.abs(x - c) == 3; for (int i = 0; i < n; i++) { int y = 67 - i; w.clear(x, y + 1, z + i, x, y + 5, z + i); w.fill(x, 61, z + i, x, y - 1, z + i, side ? SeaKit.WALL : "smooth_sandstone"); if (side) { w.set(x, y, z + i, SeaKit.CREAM); w.set(x, y + 1, z + i, i == 0 ? "cut_sandstone" : "smooth_sandstone_slab"); } else w.set(x, y, z + i, "smooth_sandstone_stairs[facing=north]"); g.h[G.col(x, z + i)] = y; w.mark(x, z + i, G.BUILD); } if (side) w.set(x, 69, z, "lantern"); }
     }
-    /** 观海凸台：自矮墙外挑三格，长椅朝海，两角灯柱。 */
+    /** 观海凸台：自矮墙外挑三格，正中敞开，长椅分列两侧朝海，两角灯柱。 */
     static void bay(G g, Pen w, int c) {
         int z0 = line(c), z1 = z0 + 3; for (int x = c - 4; x <= c + 4; x++) for (int z = z0; z <= z1; z++) { int a = Math.abs(x - c); boolean e = a == 4 || z == z1; w.fill(x, Math.min(g.hi(x, z), 66) - 1, z, x, 66, z, a % 4 == 0 && e ? "cut_sandstone" : SeaKit.WALL); w.set(x, 67, z, e ? SeaKit.CREAM : z == z0 ? "polished_andesite" : "~smooth_sandstone*5|cut_sandstone*2"); w.clear(x, 68, z, x, 73, z); if (e) w.set(x, 68, z, "sandstone_wall"); g.h[G.col(x, z)] = 67; w.mark(x, z, G.BUILD); }
         for (int x = c - 4; x <= c + 4; x++) { w.set(x, 66, z1 + 1, "smooth_sandstone_stairs[facing=north,half=top]"); w.mark(x, z1 + 1, G.BUILD); } for (int s : new int[]{-4, 4}) { w.set(c + s, 68, z0, "cut_sandstone"); w.set(c + s, 69, z0, "smooth_sandstone_slab"); w.set(c + s, 68, z1, "cut_sandstone"); SeaPier.lamp(w, c + s, 69, z1, true); }
-        Kit.bench(w, c - 1, 68, z0 + 1, 3, "south", "pale_oak"); w.set(c - 3, 68, z0 + 2, "composter[level=8]"); w.set(c - 3, 69, z0 + 2, "flowering_azalea_leaves"); SeaKit.scope(w, c + 3, 68, z0 + 2, "south");
+        for (int x : new int[]{c - 3, c - 2, c + 2, c + 3}) w.set(x, 68, z0 + 1, "pale_oak_stairs[facing=north]");
     }
 
     /** 大道北侧绿带：棕榈花坛与临路长椅相间，台地墙脚一道绿篱。 */

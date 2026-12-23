@@ -47,10 +47,10 @@ public final class House {
         for (int x = r[0] + 2; x <= r[1] - 2; x++) if (Math.abs(x - dx) >= 3 && Math.floorMod(x - dx, 3) == 0 || r[1] - r[0] > 7 && Math.abs(x - dx) == 4 && dx != 0 && x > r[0] + 1 && x < r[1] - 1 && false) { Kit.window(f, x, 2, 0, 1, 2, s.wood, r(60 + x) < .4, s.wall); if (r(70 + x) < .7) { f.set(x, 1, 1, "~azalea_leaves|flowering_azalea_leaves"); } else Kit.sill(f, x, 2, 0, 1, s.wood.contains("copper") ? "spruce" : s.wood, seed); }
         for (int x : new int[]{r[0], r[1]}) if (r(80 + x) < .5) Kit.ivy(f, x, top() - 1, 1, 3 + (int) (r(90 + x) * 5), "north"); return this;
     }
-    /** 店铺首层：中央双开门 + 两侧橱窗 + 遮阳篷 + 店招。 */
-    public House shopFront(String sign, String glass) {
+    /** 店铺首层：中央双开门 + 两侧橱窗 + 遮阳篷。 */
+    public House shopFront(String glass) {
         Pen f = side(0); int[] r = range(0); int a = r[0] + 1, b = r[1] - 1; int c0 = (a + b) / 2, dw = (b - a + 1) % 2 == 0 ? 2 : 1; f.fill(a, 1, 0, b, 1, 0, trim()); f.fill(a, 2, 0, b, 3, 0, glass); f.fill(a, 4, 0, b, 4, 0, "stripped_dark_oak_log[axis=x]"); for (int x : new int[]{c0 - 1, c0 + dw}) f.fill(x, 1, 0, x, 3, 0, trim()); f.clear(c0, 1, 0, c0 + dw - 1, 3, 0); f.fill(c0, 3, 0, c0 + dw - 1, 3, 0, glass); if (open) Kit.door(f, c0, 1, 0, dw, s.wood.contains("copper") ? "spruce" : s.wood, true); else Kit.door(f, c0, 1, 0, dw, s.wood.contains("copper") ? "spruce" : s.wood, false);
-        Kit.awning(f, a, b, 4, 0, 2, s.a, s.b); if (sign != null) { Txt.wall(f, c0 - 2, 5, 1, "south", "dark_oak", "white", true, "", sign); f.set(c0 - 2, 5, 1, f.get(c0 - 2, 5, 1)); } return this;
+        Kit.awning(f, a, b, 4, 0, 2, s.a, s.b); return this;
     }
     /** 屋顶：0 平行街面双坡 1 山墙临街 2 四坡 3 露台 4 缓坡四坡。 */
     public House roof(int kind) {

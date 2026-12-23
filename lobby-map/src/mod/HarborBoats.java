@@ -2,7 +2,7 @@ package mod;
 
 import lobby.*;
 
-/** 小船与划船竞速：渔船、划艇、货驳，浮标赛道与起点门架。 */
+/** 小船与划船赛道：渔船、划艇、货驳，浮标赛道与起点门架。 */
 final class HarborBoats {
     static final double[][] LOOP = {{146, 151.5}, {155, 158}, {157, 172}, {148, 186}, {128, 193}, {104, 194}, {84, 193}, {71, 184}, {77, 173}, {94, 172}, {114, 172}, {129, 169}, {139, 158}};
     static void build(G g) {
@@ -29,12 +29,11 @@ final class HarborBoats {
     // ---------- 竞速赛道 ----------
     static double[] at(double t) { int n = LOOP.length, i = (int) Math.floor(t); double f = t - i; double[] a = LOOP[Math.floorMod(i - 1, n)], b = LOOP[Math.floorMod(i, n)], c = LOOP[Math.floorMod(i + 1, n)], d = LOOP[Math.floorMod(i + 2, n)], o = new double[2]; for (int k = 0; k < 2; k++) o[k] = .5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f * f * f); return o; }
     static void race(G g) {
-        double run = 6; double[] q = at(0); int cp = 0, k = 0; for (double t = .002; t < LOOP.length; t += .002) { double[] n = at(t); run += Math.hypot(n[0] - q[0], n[1] - q[1]); if (run >= 13 && t > .35 && t < LOOP.length - .3) { run = 0; k++; double dx = n[0] - q[0], dz = n[1] - q[1], l = Math.hypot(dx, dz); for (int s : new int[]{-1, 1}) buoy(g, (int) Math.floor(n[0] - dz / l * 5.5 * s), (int) Math.floor(n[1] + dx / l * 5.5 * s), s < 0 ? "orange" : "white"); if (k % 5 == 0) Meta.add("check", "划船竞速计时点 " + ++cp, Math.floor(n[0]) + .5, 63, Math.floor(n[1]) + .5, Math.round(Math.toDegrees(Math.atan2(-dx, dz))), "沿浮标继续前进"); } q = n; }
+        double run = 6; double[] q = at(0); int cp = 0, k = 0; for (double t = .002; t < LOOP.length; t += .002) { double[] n = at(t); run += Math.hypot(n[0] - q[0], n[1] - q[1]); if (run >= 13 && t > .35 && t < LOOP.length - .3) { run = 0; k++; double dx = n[0] - q[0], dz = n[1] - q[1], l = Math.hypot(dx, dz); for (int s : new int[]{-1, 1}) buoy(g, (int) Math.floor(n[0] - dz / l * 5.5 * s), (int) Math.floor(n[1] + dx / l * 5.5 * s), s < 0 ? "orange" : "white"); if (k % 5 == 0) Meta.add("check", "划船赛道计时点 " + ++cp, Math.floor(n[0]) + .5, 63, Math.floor(n[1]) + .5, Math.round(Math.toDegrees(Math.atan2(-dx, dz))), "沿浮标继续前进"); } q = n; }
         // 起点门架：横跨赛道，黑白格旗横梁
         Pen w = new Pen(g, 0, 0, 0); for (int z : new int[]{146, 157}) { for (int y = HarborQuay.seabed(146, z); y <= 72; y++) w.set(146, y, z, "stripped_dark_oak_log"); w.set(146, 73, z, "lantern"); for (int y = 62; y <= 63; y++) w.set(146, y, z, "orange_concrete"); }
-        for (int z = 147; z <= 156; z++) { w.set(146, 69, z, "stripped_spruce_log[axis=z]"); w.set(146, 70, z, z % 2 == 0 ? "black_concrete" : "white_concrete"); w.set(146, 71, z, z % 2 == 0 ? "white_concrete" : "black_concrete"); w.set(146, 72, z, "stripped_spruce_log[axis=z]"); } for (int z : new int[]{149, 154}) w.set(146, 68, z, "lantern[hanging=true]"); for (int z = 150; z <= 153; z++) for (int y = 70; y <= 71; y++) w.set(146, y, z, "blue_concrete");
-        HarborKit.title(Pen.site(g, 146, 0, 151, "west"), .5, 71, 0, 3, "white", "划船竞速"); for (int z : new int[]{151, 152}) Txt.wall(w, 147, 70, z, "east", "spruce", "white", true, "", z == 151 ? "终点" : "起点");
-        Txt.stand(w, 144, 64, 145, "south", "spruce", "white", true, "划船竞速", "沿浮标绕行一圈", "橙浮标在左手边", "驶回门架即完成"); Meta.add("game", "划船竞速", 142.5, 64, 146.5, -90, "东栈桥尽头出发，门架处起终点合一");
+        for (int z = 147; z <= 156; z++) { w.set(146, 69, z, "stripped_spruce_log[axis=z]"); w.set(146, 70, z, z % 2 == 0 ? "black_concrete" : "white_concrete"); w.set(146, 71, z, z % 2 == 0 ? "white_concrete" : "black_concrete"); w.set(146, 72, z, "stripped_spruce_log[axis=z]"); } for (int z : new int[]{149, 154}) w.set(146, 68, z, "lantern[hanging=true]");
+        Board.plate(g, 139, 130, "north", "划船赛道"); Meta.add("game", "划船赛道", 142.5, 64, 146.5, -90, "东栈桥尽头出发，门架处起终点合一");
     }
     static void buoy(G g, int x, int z, String c) { for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) if (g.get(x + a, 62, z + b).getFluidState().isEmpty()) return; g.set(x, 61, z, "iron_chain[waterlogged=true]"); g.set(x, 62, z, c + "_concrete"); g.set(x, 63, z, "sea_lantern"); g.set(x, 64, z, c + "_concrete_slab[type=bottom]"); }
 }

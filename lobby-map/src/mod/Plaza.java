@@ -3,7 +3,7 @@ package mod;
 import lobby.*;
 import java.util.*;
 
-/** 迎宾广场：出生圆亭、罗盘地纹、导览色带、花园水池、NPC 弧廊与主楼前庭。圆心为方块 (0,4)，地面 y=79。 */
+/** 中央广场：出生圆亭、罗盘地纹、花园水池、NPC 弧廊与主楼前庭。圆心为方块 (0,4)，地面 y=79。 */
 public final class Plaza {
     static final int CZ = 4, Y = 79; static G g; static Pen w;
     static double rad(double x, double z) { return Math.hypot(x, z - CZ); }
@@ -13,35 +13,31 @@ public final class Plaza {
     static int px(double a, double r) { return (int) Math.round(Math.sin(Math.toRadians(a)) * r); }
     static int pz(double a, double r) { return (int) Math.round(CZ - Math.cos(Math.toRadians(a)) * r); }
 
-    /** 导览线：名称、出口方向上的折点、颜色。 */
-    record Ray(String color, double[][] p) {}
-    static final Ray[] RAYS = {
-        new Ray("orange_concrete", new double[][]{{0, 4}, {25, 4}, {37, 8}}), new Ray("lime_concrete", new double[][]{{0, 4}, {-25, 4}, {-37, 8}}), new Ray("cyan_concrete", new double[][]{{0, 4}, {-31, 25}}),
-        new Ray("light_blue_concrete", new double[][]{{0, 4}, {0, 40}, {9, 40}, {9, 46}, {9, 40}, {-9, 40}, {-9, 46}}), new Ray("gold_block", new double[][]{{0, 4}, {0, -45}}), new Ray("polished_sulfur", new double[][]{{0, -36}, {30, -36}, {55, -40}})};
-    static double seg(double x, double z, double[] a, double[] b) { double dx = b[0] - a[0], dz = b[1] - a[1], t = G.clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); }
-    static double ray(Ray r, double x, double z) { double d = 1e9; for (int i = 0; i + 1 < r.p.length; i++) d = Math.min(d, seg(x, z, r.p[i], r.p[i + 1])); return d; }
-
-    static boolean inside(int x, int z) { return (Plan.PADS[0].dist(x + .5, z + .5) <= -.6 || Plan.PADS[1].dist(x + .5, z + .5) <= -.6) && z > -49 && (g.occ(x, z) & G.ROAD) == 0 && g.hi(x, z) == Y; }
+    /** 广场地坪范围；各条路的铺装从边线外开始，广场图案在路口处保持完整。 */
+    static boolean floor(int x, int z) { return (Plan.PADS[0].dist(x + .5, z + .5) <= -.6 || Plan.PADS[1].dist(x + .5, z + .5) <= -.6) && z > -49 && g.hi(x, z) == Y; }
+    static boolean inside(int x, int z) { return floor(x, z) && (g.occ(x, z) & G.ROAD) == 0; }
 
     public static void build(G gg, Terrain t) {
         g = gg; w = new Pen(g, 0, 0, 0); pave(); gardens(); rotunda(); arcade(); forecourt(); rim();
         Meta.add("spawn", "出生点", .5, 81, 4.5, 180, "圆亭中央，面朝主楼");
     }
 
+    /** 路网自动补灯之后的收尾：两处路口各留一盏灯；东北路口的石灯立在方向牌北侧，来路上看牌不被挡。 */
+    public static void after(G gg, Terrain t) { for (int[] q : new int[][]{{-39, 28, 79, 81}, {57, -36, 80, 85}}) if (G.name(g.get(q[0], q[2], q[1])).matches("cut_sandstone|chiseled_stone_bricks")) for (int y = q[2]; y <= q[3]; y++) g.set(q[0], y, q[1], G.AIR); for (int y = 84; y <= 85; y++) if (G.name(g.get(57, y, -37)).matches("lantern|dark_oak_fence")) g.set(57, y, -37, G.AIR);
+        if (G.name(g.get(57, 81, -43)).equals("sandstone_wall") && g.hi(57, -46) == 79) for (int y = 80; y <= 82; y++) { g.set(57, y, -46, g.get(57, y, -43)); g.set(57, y, -43, G.AIR); } }
+
     // ---------- 地面 ----------
     static final String BASE = "~smooth_stone*4|polished_andesite*5|andesite*1.6", CREAM = "smooth_sandstone*3|cut_sandstone";
     static void pave() {
-        for (int x = -58; x <= 58; x++) for (int z = -48; z <= 45; z++) { if (!inside(x, z)) continue; double r = rad(x, z), a = ang(x, z); String m = BASE;
-            if (r < 25) m = "~smooth_stone*3|polished_diorite*4|calcite"; if (Math.abs(r - 15) < .55 || Math.abs(r - 25.6) < .75 || Math.abs(r - 37.6) < .6) m = CREAM; if (Math.abs(r - 27.2) < .55) m = "polished_deepslate"; if (r > 28.2 && r < 36.6 && Math.floorMod((int) Math.floor((a + 180) / 7.5), 2) == 0) m = "~polished_andesite*3|stone_bricks*2";
-            for (Ray y : RAYS) { double d = ray(y, x, z); if (d < .55) m = y.color; else if (d < 1.55) m = CREAM; else if (d < 2.6 && r > 12) m = "polished_andesite"; }
+        for (int x = -58; x <= 58; x++) for (int z = -48; z <= 45; z++) { if (!floor(x, z)) continue; double r = rad(x, z), a = ang(x, z); String m = BASE;
+            if (r < 24.6) m = "~smooth_stone*3|polished_diorite*4|calcite"; if (r < 16.4 || r >= 24.6 && r < 26.4 || Math.abs(r - 37.6) < .61) m = CREAM; if (r >= 26.4 && r < 27.8) m = "polished_deepslate"; if (r > 28.2 && r < 36.6 && Math.floorMod((int) Math.floor((a + 180) / 7.5), 2) == 0) m = "~polished_andesite*3|stone_bricks*2";
             g.set(x, Y, z, Mix.of(m).at(x, Y, z)); g.set(x, Y - 1, z, "stone"); for (int y = Y + 1; y < Y + 4; y++) if (!g.air(x, y, z)) g.set(x, y, z, G.AIR); g.mark(x, z, G.PLAZA); }
     }
 
     // ---------- 四象限花园 ----------
     static final double[] BEDS = {45, 135, -45, -148};
     static void gardens() {
-        double[][] q = {{38, 62}, {118, 162}, {-62, -38}, {-164, -140}, {-112, -103}}; // 花园扇区（方位角范围），避开导览线
-        q = new double[][]{{33, 80}, {106, 166}, {-80, -33}, {-167, -139}, {-117, -104}};
+        double[][] q = {{33, 80}, {106, 166}, {-80, -33}, {-167, -139}, {-117, -104}}; // 花园扇区（方位角范围），扇区之间为通往各出口的走道
         for (int x = -26; x <= 26; x++) for (int z = CZ - 26; z <= CZ + 26; z++) { double r = rad(x, z), a = ang(x, z); if (r < 16.4 || r > 24.6) continue; int s = -1; double edge = 9; for (int i = 0; i < q.length; i++) if (a >= q[i][0] && a <= q[i][1]) { s = i; edge = Math.min(a - q[i][0], q[i][1] - a) * Math.PI / 180 * r; } if (s < 0) continue;
             double in = Math.min(r - 16.4, 24.6 - r); boolean rim = edge < 1 || in < 1, pool = r > 17.4 && r < 19.7 && edge > 2.4;
             g.mark(x, z, G.KEEP); if (rim) { g.set(x, Y, z, "smooth_sandstone"); g.set(x, Y + 1, z, "smooth_sandstone_slab"); continue; }
@@ -51,7 +47,7 @@ public final class Plaza {
         for (double a : new double[]{46, 67, 122, 150, -46, -67, -153}) { int x = px(a, 18.5), z = pz(a, 18.5); jet(x, z, 3); }
         Flora.cherry(g, px(57, 21.6), Y, pz(57, 21.6), .8); Flora.cherry(g, px(-57, 21.6), Y, pz(-57, 21.6), .8); Flora.olive(g, px(136, 21.6), Y, pz(136, 21.6)); Flora.olive(g, px(-153, 21.6), Y, pz(-153, 21.6));
         // 外圈灯柱、长椅
-        for (double a : new double[]{24, -24, 72, -72, 112, -84, 150, -150, 168, -168}) { int x = px(a, 26.4), z = pz(a, 26.4); lamp(x, z); }
+        for (double a : new double[]{24, -24, 72, -72, 112, -112, 150, -150, 168, -168}) { int x = px(a, 26.4), z = pz(a, 26.4); lamp(x, z); }
         for (double a : new double[]{44, -44, 60, -60, 122, 138, -154}) seat(px(a, 25.6), pz(a, 25.6), a);
     }
     /** 涌泉：石柱顶部出水，四面跌入水池。 */
@@ -63,27 +59,27 @@ public final class Plaza {
 
     // ---------- 出生圆亭 ----------
     static void rotunda() {
-        int f = Y + 1; String[] tip = {"gold_block", "orange_concrete", "light_blue_concrete", "lime_concrete"};
-        for (int x = -14; x <= 14; x++) for (int z = CZ - 14; z <= CZ + 14; z++) { double r = rad(x, z), a = ang(x, z); if (r > 13.6) continue; g.mark(x, z, G.KEEP); if (r > 12.5) { g.set(x, f, z, "smooth_sandstone_slab"); continue; } String m = r > 11.4 ? "cut_sandstone" : r > 10.2 ? "smooth_quartz" : r > 9.2 ? "polished_andesite" : r > 8.2 ? "smooth_sandstone" : "~calcite*2|polished_diorite*3|smooth_quartz";
-            for (int k = 0; k < 8; k++) { double q = diff(a, k * 45), h = r * Math.sin(Math.toRadians(q)), l = r * Math.cos(Math.toRadians(q)), len = k % 2 == 0 ? 8.1 : 5.6, wd = k % 2 == 0 ? 2.1 : 1.7; if (q > 60 || l > len) continue; if (h < wd * (1 - l / len) && (k % 2 == 0 || r > 2.2)) { boolean right = Math.sin(Math.toRadians(a - k * 45)) >= 0; m = k % 2 == 0 ? l > 5.4 ? tip[k / 2] : right ? "waxed_oxidized_cut_copper" : "dark_prismarine" : right ? "polished_deepslate" : "smooth_stone"; } }
+        int f = Y + 1;
+        for (int x = -14; x <= 14; x++) for (int z = CZ - 14; z <= CZ + 14; z++) { double r = rad(x, z), a = ang(x, z); if (r > 13.6) continue; g.mark(x, z, G.KEEP); if (r > 12.5) { g.set(x, f, z, "smooth_sandstone_slab"); continue; } String m = r > 11.4 ? "cut_sandstone" : r > 10.2 ? "smooth_quartz" : r > 9.2 ? "polished_andesite" : r > 8.2 ? "smooth_sandstone" : "smooth_quartz";
+            for (int k = 0; k < 8; k++) { double q = diff(a, k * 45), h = r * Math.sin(Math.toRadians(q)), l = r * Math.cos(Math.toRadians(q)), len = k % 2 == 0 ? 8.1 : 5.6, wd = k % 2 == 0 ? 2.1 : 1.7; if (q > 60 || l > len) continue; if (h < wd * (1 - l / len) && (k % 2 == 0 || r > 2.2)) { boolean right = Math.sin(Math.toRadians(a - k * 45)) >= 0; m = k % 2 == 0 ? l > 5.4 ? "gold_block" : right ? "waxed_oxidized_cut_copper" : "dark_prismarine" : right ? "polished_deepslate" : "smooth_stone"; } }
             if (r < 1.2) m = r < .5 ? "sea_lantern" : "gold_block"; g.set(x, f, z, Mix.of(m).at(x, f, z)); g.set(x, Y, z, "smooth_stone"); }
         int top = f + 8; for (int k = 0; k < 12; k++) { double a = 15 + k * 30; int x = px(a, 10.4), z = pz(a, 10.4); column(x, z, f + 1, top - 1); }
         for (int x = -13; x <= 13; x++) for (int z = CZ - 13; z <= CZ + 13; z++) { double r = rad(x, z); if (r > 9 && r <= 11.6) g.set(x, top, z, r > 10.7 ? "smooth_sandstone" : "smooth_quartz"); if (r > 9.4 && r <= 11.6) g.set(x, top + 1, z, r > 10.7 ? "cut_sandstone" : "smooth_quartz"); if (r > 11.6 && r <= 12.7) g.set(x, top + 1, z, "smooth_sandstone_slab[type=top]"); if (r > 9 && r <= 12.7) g.set(x, top + 2, z, "smooth_quartz_slab"); }
         Kit.dome(w, 0, top + 2, CZ, 10.6, 8, "~waxed_oxidized_cut_copper*4|waxed_oxidized_copper*1.5", "gold_block", 8, 0); for (int x = -2; x <= 2; x++) for (int z = CZ - 2; z <= CZ + 2; z++) for (int y = top + 8; y <= top + 11; y++) if (rad(x, z) < 2.4) g.set(x, y, z, G.AIR);
         for (int x = -3; x <= 3; x++) for (int z = CZ - 3; z <= CZ + 3; z++) { double r = rad(x, z); if (r > 1.9 && r <= 3.2) { g.set(x, top + 10, z, "smooth_quartz"); } } for (int k = 0; k < 8; k++) { int x = px(k * 45, 2.6), z = pz(k * 45, 2.6); g.set(x, top + 11, z, "quartz_pillar"); g.set(x, top + 12, z, "quartz_pillar"); } for (int x = -4; x <= 4; x++) for (int z = CZ - 4; z <= CZ + 4; z++) { double r = rad(x, z); if (r <= 3.4) g.set(x, top + 13, z, "waxed_oxidized_cut_copper"); if (r <= 2.3) g.set(x, top + 14, z, "waxed_oxidized_cut_copper"); if (r <= 1.2) g.set(x, top + 15, z, "gold_block"); } g.set(0, top + 16, CZ, "gold_block"); g.set(0, top + 17, CZ, "waxed_oxidized_lightning_rod"); g.set(0, top + 12, CZ, "sea_lantern");
-        for (int k = 0; k < 4; k++) for (int s = -1; s <= 1; s += 2) { double a = k * 90 + s * 45; int x = px(a, 9.6), z = pz(a, 9.6); g.set(x, top - 1, z, "iron_chain"); g.set(x, top - 2, z, "lantern[hanging=true]"); }
-        // 十二柱间：四向悬挂方向牌
-        sign(0, top - 1, CZ - 10, "south", "主楼", "玩法大厅", "游客中心"); sign(10, top - 1, CZ, "west", "集市小镇", "店铺·画廊", "港湾码头"); sign(0, top - 1, CZ + 10, "north", "中央车站", "沙滩·栈桥", "海湾酒店"); sign(-10, top - 1, CZ, "east", "河谷森林", "迷宫·射箭", "温室·营地");
+        for (int k = 0; k < 4; k++) for (int s = -1; s <= 1; s += 2) { double a = k * 90 + s * 30; int x = px(a, 9.6), z = pz(a, 9.6); g.set(x, top - 1, z, "iron_chain"); g.set(x, top - 2, z, "lantern[hanging=true]"); }
+        // 四个方向的门楣：柱间横梁朝内整面为大字地名
+        String[] to = {"主楼", "集市小镇", "沙滩", "森林"}, in = {"south", "west", "north", "east"}; for (int k = 0; k < 4; k++) { int cx = px(k * 90, 10), cz = pz(k * 90, 10), ux = k % 2 == 0 ? 1 : 0, uz = 1 - ux, nx = -px(k * 90, 1), nz = -(pz(k * 90, 1) - CZ); w.fill(cx - 2 * ux, top - 2, cz - 2 * uz, cx + 2 * ux, top - 1, cz + 2 * uz, "smooth_quartz");
+            Board.lintel(w, cx + nx - 2 * ux, cz + nz - 2 * uz, cx + nx + 2 * ux, cz + nz + 2 * uz, top - 2, in[k], to[k]); }
     }
-    static void sign(int x, int y, int z, String f, String... l) { Txt.hang(w, x, y, z, f, "dark_oak", "yellow", true, l[0], l[1], l[2], "↑ 直行"); }
     static void column(int x, int z, int y0, int y1) { g.set(x, y0, z, "chiseled_quartz_block"); for (int y = y0 + 1; y < y1; y++) g.set(x, y, z, "quartz_pillar"); g.set(x, y1, z, "chiseled_quartz_block"); for (String[] d : new String[][]{{"1", "0", "west"}, {"-1", "0", "east"}, {"0", "1", "north"}, {"0", "-1", "south"}}) { int nx = x + Integer.parseInt(d[0]), nz = z + Integer.parseInt(d[1]); if (g.air(nx, y1, nz)) g.set(nx, y1, nz, "smooth_quartz_stairs[half=top,facing=" + d[2] + "]"); if (g.air(nx, y0, nz)) g.set(nx, y0, nz, "smooth_quartz_stairs[facing=" + d[2] + "]"); } }
 
     // ---------- NPC 弧廊 ----------
-    /** 角色：名称、说明牌三行、主色。 */
-    record Role(String name, String color, String item, String... text) {}
+    /** 角色：名称、主色、手持物、对应去处。 */
+    record Role(String name, String color, String item, String place) {}
     static final Role[] ROLES = {
-        new Role("射箭教练", "red", "bow", "林间射箭场", "沿绿色路标", "过石桥直行"), new Role("迷宫管理员", "green", "compass", "树篱迷宫", "沿绿色路标", "河谷路右侧"), new Role("寻宝队长", "purple", "spyglass", "全岛寻宝", "留意洞穴阁楼", "与远处小岛"), new Role("跑酷教练", "lime", "feather", "瀑布跑酷", "主楼后门出发", "沿崖壁登顶"), new Role("新手向导", "yellow", "book", "第一次来？", "先进主楼大厅", "看沙盘与指南"),
-        new Role("活动大使", "orange", "firework_rocket", "节庆草坪", "主楼东侧", "活动在此举行"), new Role("列车长", "blue", "clock", "环岛列车", "向南下台阶", "即到中央车站"), new Role("热气球领队", "pink", "paper", "热气球之旅", "乘车至山丘站", "登顶即可起飞"), new Role("划船教练", "light_blue", "oak_boat", "划船竞速", "穿过集市街", "港湾码头出发"), new Role("沙滩管家", "cyan", "heart_of_the_sea", "沙滩与栈桥", "向南直行到底", "摩天轮就在前方")};
+        new Role("射箭教练", "red", "bow", "射箭场"), new Role("迷宫管理员", "green", "compass", "树篱迷宫"), new Role("寻宝队长", "purple", "spyglass", "全岛寻宝"), new Role("跑酷教练", "lime", "feather", "瀑布跑酷"), new Role("新手向导", "yellow", "book", "主楼"),
+        new Role("活动大使", "orange", "firework_rocket", "节庆草坪"), new Role("列车长", "blue", "clock", "环岛列车"), new Role("热气球领队", "pink", "paper", "热气球"), new Role("划船教练", "light_blue", "oak_boat", "划船赛道"), new Role("沙滩管家", "cyan", "heart_of_the_sea", "沙滩与栈桥")};
     static final double[] AT = {-54, -43, -32, -21, -10, 10, 21, 32, 43, 54};
     static void arcade() {
         double R = 31.5; for (int i = 0; i < AT.length; i++) npc(ROLES[i], AT[i], R);
@@ -97,12 +93,12 @@ public final class Plaza {
     static void npc(Role r, double a, double R) {
         int x = px(a, R), z = pz(a, R); for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) { double d = Math.hypot(i, k); if (d > 2.3) continue; g.set(x + i, Y + 1, z + k, d < 1.5 ? d < .5 ? r.color + "_concrete" : "smooth_quartz" : "smooth_quartz_slab"); g.mark(x + i, z + k, G.KEEP); }
         int bx = px(a, R + 3.4), bz = pz(a, R + 3.4); g.set(bx, Y + 5, bz, "iron_chain"); g.set(bx, Y + 4, bz, "lantern[hanging=true]");
-        int s = a < 0 ? 1 : -1; Txt.stand(w, x + s * 2, Y + 1, z + 1, "south", "dark_oak", "yellow", true, r.name, r.text[0], r.text[1], r.text[2]); g.set(x + s * 2, Y + 1, z + 1, "dark_oak_sign[rotation=0]"); double yaw = Math.toDegrees(Math.atan2(-(0 - x), CZ + 4 - z)); g.ents.add(mannequin(r, x + .5, Y + 2, z + .5, yaw)); Meta.add("npc", r.name, x + .5, Y + 2, z + .5, Math.round(yaw), String.join("，", r.text));
+        double yaw = Math.toDegrees(Math.atan2(-(0 - x), CZ + 4 - z)); g.ents.add(mannequin(r, x + .5, Y + 2, z + .5, yaw)); Meta.add("npc", r.name, x + .5, Y + 2, z + .5, Math.round(yaw), r.place);
     }
     static final Map<String, Integer> RGB = Map.of("red", 0xB3312C, "green", 0x5E7C16, "purple", 0x8932B8, "lime", 0x80C71F, "yellow", 0xFED83D, "orange", 0xF9801D, "blue", 0x3C44AA, "pink", 0xF38BAA, "light_blue", 0x3AB3DA, "cyan", 0x169C9C);
     /** NPC 占位：原版人偶实体，标签 lobby_npc。 */
     static String mannequin(Role r, double x, double y, double z, double yaw) {
-        int c = RGB.get(r.color); String dye = ",count:1,components:{\"minecraft:dyed_color\":" + c + "}}"; return String.format(Locale.ROOT, "{id:\"minecraft:mannequin\",Pos:[%.2fd,%.2fd,%.2fd],Rotation:[%.1ff,0f],Tags:[\"lobby_npc\"],immovable:1b,Invulnerable:1b,hide_description:1b,CustomNameVisible:1b,CustomName:{text:\"%s\",color:\"gold\"},equipment:{chest:{id:\"minecraft:leather_chestplate\"%s,legs:{id:\"minecraft:leather_leggings\"%s,feet:{id:\"minecraft:leather_boots\"%s,mainhand:{id:\"minecraft:%s\",count:1}}}", x, y, z, yaw, r.name, dye, dye, dye, r.item);
+        int c = RGB.get(r.color); String dye = ",count:1,components:{\"minecraft:dyed_color\":" + c + "}}"; return String.format(Locale.ROOT, "{id:\"minecraft:mannequin\",Pos:[%.2fd,%.2fd,%.2fd],Rotation:[%.1ff,0f],Tags:[\"lobby_npc\"],immovable:1b,Invulnerable:1b,hide_description:1b,CustomNameVisible:1b,CustomName:{text:\"%s\",color:\"white\"},equipment:{chest:{id:\"minecraft:leather_chestplate\"%s,legs:{id:\"minecraft:leather_leggings\"%s,feet:{id:\"minecraft:leather_boots\"%s,mainhand:{id:\"minecraft:%s\",count:1}}}", x, y, z, yaw, r.name, dye, dye, dye, r.item);
     }
 
     // ---------- 主楼前庭 ----------
@@ -116,6 +112,6 @@ public final class Plaza {
     static void rim() {
         for (int x = -46; x <= 46; x++) for (int z = -26; z <= 46; z++) { if (!inside(x, z)) continue; double d = Plan.PADS[0].dist(x + .5, z + .5), a = ang(x, z); if (d < -6.4 || d > -1.6 || rad(x, z) < 38.6) continue; boolean gap = diff(a, 96) < 8 || diff(a, -96) < 8 || diff(a, -124.5) < 7 || diff(a, 180) < 23 || Math.abs(a) < 70; if (gap) continue; boolean e = d < -5.4 || d > -2.6 || diff(a, 96) < 9.6 || diff(a, -96) < 9.6 || diff(a, -124.5) < 8.6 || diff(a, 180) < 24.6; g.mark(x, z, G.KEEP); g.set(x, Y, z, e ? "smooth_sandstone" : "grass_block"); if (e) g.set(x, Y + 1, z, "smooth_sandstone_slab"); else g.set(x, Y + 1, z, Mix.of("~azalea_leaves*2|flowering_azalea_leaves*2|oxeye_daisy|allium|cornflower").at(x, Y + 1, z)); }
         for (double a : new double[]{112, 128, 144, -142, 78, -78}) { int x = px(a, 42), z = pz(a, 42); if (G.name(g.get(x, Y, z)).equals("grass_block")) { g.set(x, Y + 1, z, G.AIR); Flora.umbrella(g, x, Y, z, 9); } }
-        for (double a : new double[]{104, 88, -88, -104, 160, -160}) lamp(px(a, 37.6), pz(a, 37.6));
+        for (double a : new double[]{108, 84, -84, -108, 160, -160}) lamp(px(a, 37.6), pz(a, 37.6));
     }
 }

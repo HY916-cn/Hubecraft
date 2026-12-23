@@ -1,26 +1,32 @@
 package mod;
 
 import java.util.*;
+import java.util.regex.*;
 import lobby.*;
 
-/** 冬日版导览：广场活动布告栏、地名与指南文字更新、导览图标注。 */
+/** 冬日版导览：全岛统一的导视牌换成冬日名称，登记地点与指南末页随之更新；并供各处布置判断是否会挡牌。 */
 final class WinterGuide {
-    static final String[][] BOARD = {{"圣诞树与市集", "主楼东侧", "沿黄线上坡"}, {"冰船竞速", "港湾码头", "穿过集市街"}, {"溜冰场", "海阶花园西侧", "向南下台阶"}, {"雪橇滑道", "热气球台旁", "山丘站登顶"}, {"雪球场", "滨海大道北侧", "潜水店旁上坡"}, {"冰雪城堡", "沙滩外冰面", "向南直行到底"}};
-    static void build(G g) { board(Pen.site(g, 7, 79, -18, "south")); signs(g); names(g); MapArt.winter = true; }
-    /** 冬日玩法的沿途指引：离开主路的转弯处各立一块牌。 */
-    static void signs(G g) {
-        Pen w = new Pen(g, 0, 0, 0); Txt.stand(w, 80, 68, 112, "south", "spruce", "yellow", true, "↑ 雪球场", "穿过窄巷上坡"); Txt.stand(w, -15, 72, 93, "east", "spruce", "yellow", true, "↑ 溜冰场", "往前走就是"); Txt.stand(w, -8, 66, 126, "north", "spruce", "yellow", true, "冰雪城堡 →", "踏上岸冰", "向右前方走");
-        Guide.g = g; Guide.w = w; Guide.post(134, -66, Guide.to("热气球起点", 1, 0), Guide.to("雪橇滑道", 1, 0), Guide.to("山丘站", 1, .5), Guide.to("节庆草坪", -1, -.2), Guide.to("山坡上街", .2, 1));
-    }
-    static void board(Pen p) {
-        for (int x = -4; x <= 4; x++) for (int z = -1; z <= 1; z++) for (int y = 1; y <= 7; y++) p.set(x, y, z, "air"); for (int s = -1; s <= 1; s += 2) { p.fill(3 * s, 1, 0, 3 * s, 5, 0, "stripped_spruce_log[axis=y]"); p.set(3 * s, 6, 0, "ochre_froglight"); p.set(4 * s, 1, 0, "red_glazed_terracotta"); p.set(4 * s, 2, 0, "spruce_leaves"); p.set(4 * s, 3, 0, "end_rod"); }
-        p.fill(-2, 2, 0, 2, 4, 0, "spruce_planks"); for (int x = -2; x <= 2; x++) { p.set(x, 5, 0, x == 0 ? "red_wool" : "spruce_leaves"); p.set(x, 1, 0, "snow_block"); p.set(x, 6, 0, Math.abs(x) == 1 ? "ochre_froglight" : x == 0 ? "gold_block" : "spruce_leaves"); }
-        for (int i = 0; i < 6; i++) { int x = (i % 3 - 1) * 2, y = i < 3 ? 4 : 2; Txt.wall(p, x, y, 1, "south", "spruce", i % 2 == 0 ? "yellow" : "white", true, BOARD[i][0], BOARD[i][1], BOARD[i][2]); } for (int x = -1; x <= 1; x += 2) for (int y = 2; y <= 4; y++) p.set(x, y, 0, y == 3 ? "red_wool" : "spruce_planks"); Txt.label(p.g, p.wx(0, 1) + .5, p.wy(7) + .2, p.wz(0, 1) + .5, 0, 1.5, "white", 0x50000000, "冬日活动"); p.markRect(-4, -1, 4, 1, G.KEEP);
-    }
-    /** 节庆草坪在冬日版中称为冬日市集；指南末页改为冬日活动。 */
+    static final String[] PLAY = {"冬日市集", "冰船赛道", "溜冰场", "冰雪滑梯", "雪球场", "冰雪城堡"};
+    static void build(G g) { rename(g, "节庆草坪", "冬日市集"); rename(g, "沙滩", "冰雪城堡"); names(g); MapArt.winter = true; }
+    /** 换掉牌面上的地名；没有写着原名的牌时返回 false。 */
+    static boolean rename(G g, String from, String to) { List<String> was = List.copyOf(g.ents); Board.rename(g, from, to); return !was.equals(g.ents); }
+
+    // ---------- 让出牌面 ----------
+    /** 全部牌面格：坐标、朝向、看牌者脚下高度。 */
+    static final List<int[]> FACE = new ArrayList<>(); static final Set<Long> KEEP = new HashSet<>();
+    /** 布置开始前记下每块牌占用的格子：牌面一层与它背后一层。 */
+    static void scan(G g) { FACE.clear(); KEEP.clear(); Pattern p = Pattern.compile("block_pos:\\[I;(-?\\d+),(-?\\d+),(-?\\d+)\\].*?Facing:(\\d)b"); for (String e : g.ents) { if (!e.contains("lobby_board")) continue; Matcher m = p.matcher(e); if (!m.find()) continue; int x = Integer.parseInt(m.group(1)), y = Integer.parseInt(m.group(2)), z = Integer.parseInt(m.group(3)), f = Integer.parseInt(m.group(4)), nx = f == 5 ? 1 : f == 4 ? -1 : 0, nz = f == 3 ? 1 : f == 2 ? -1 : 0; int f0 = y; while (f0 > y - 12 && G.name(g.get(x + nx, f0 - 1, z + nz)).matches("air|light|barrier|snow|.*carpet|.*glass.*")) f0--; FACE.add(new int[]{x, y, z, nx, nz, f0}); KEEP.add(G.pack(x, y, z)); KEEP.add(G.pack(x - nx, y, z - nz)); } }
+    /** 该格是否挡牌：牌面与牌背所在格，以及牌前 18 格以内、左右各宽一格、来人眼睛与牌面连线扫过的范围。 */
+    static boolean sight(int x, int y, int z) { if (KEEP.contains(G.pack(x, y, z))) return true; for (int[] c : FACE) { int dx = x - c[0], dz = z - c[2], out = dx * c[3] + dz * c[4]; if (out < 0 || out > 18 || Math.abs(dx * c[4] - dz * c[3]) > 1) continue; double eye = c[5] + 1.62; if (y < c[1] + 1 - (c[1] + 1 - eye) * out / 18 && y + 1 > c[1] - (c[1] - eye) * Math.min(1, out / 6.0)) return true; } return false; }
+    /** 是否离某块牌的正面不足 r 格。 */
+    static boolean near(int x, int z, double r) { for (int[] c : FACE) { int dx = x - c[0], dz = z - c[2]; if (Math.hypot(dx, dz) < r && dx * c[3] + dz * c[4] > -2) return true; } return false; }
+
+    // ---------- 地点名称 ----------
+    /** 地点改用冬日名称；指南末页改为冬日活动。 */
     static void names(G g) {
-        Map<String, String> m = new LinkedHashMap<>(); m.put(Guidebook.PAGES[4].replace("\n", "\\n"), "冬日限定\\n\\n圣诞树与冬日市集\\n冰船竞速\\n溜冰场\\n雪橇滑道\\n雪球场\\n冰雪城堡\\n\\n位置见广场布告栏。"); m.put("节庆草坪", "冬日市集"); m.put("划船竞速", "冰船竞速"); for (var e : g.be.entrySet()) e.setValue(swap(e.getValue(), m)); g.ents.replaceAll(s -> swap(s, m));
-        Set<String> gone = Set.of("节庆草坪", "野餐草坪", "薰衣草坡"); Meta.ALL.removeIf(q -> gone.contains(q.name())); Meta.ALL.replaceAll(q -> new Meta.Spot(q.kind(), swap(q.name(), m), q.x(), q.y(), q.z(), q.yaw(), swap(q.note(), m)));
+        Set<String> gone = Set.of("节庆草坪", "野餐草坪", "薰衣草坡"); Meta.ALL.removeIf(q -> gone.contains(q.name()));
+        Map<String, String> m = new LinkedHashMap<>(); m.put(Guidebook.PAGES[Guidebook.PAGES.length - 1].replace("\n", "\\n"), "冬日活动\\n\\n" + String.join("\\n", PLAY)); m.put("节庆草坪", "冬日市集"); m.put("野餐草坪", "溜冰场"); m.put("薰衣草坡", "雪球场"); m.put("划船赛道", "冰船赛道"); m.put("划船赛道", "冰船赛道"); m.put("沿浮标", "沿冰道"); for (var e : g.be.entrySet()) e.setValue(swap(e.getValue(), m)); g.ents.replaceAll(s -> swap(s, m));
+        Meta.ALL.replaceAll(q -> new Meta.Spot(q.kind(), swap(q.name(), m), q.x(), q.y(), q.z(), q.yaw(), swap(q.note(), m)));
     }
     static String swap(String s, Map<String, String> m) { for (var e : m.entrySet()) s = s.replace(e.getKey(), e.getValue()); return s; }
 }

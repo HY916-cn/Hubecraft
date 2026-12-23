@@ -24,20 +24,20 @@ final class SeaLobby {
     }
     /** 接待台与珊瑚水族墙。 */
     static void desk(Pen p) {
-        for (int z = -9; z <= -3; z++) p.set(-9, 1, z, z % 2 == 0 ? CU : W); p.set(-10, 1, -9, W); p.set(-9, 2, -6, "bell[attachment=floor,facing=east]"); p.set(-9, 2, -9, "lantern"); p.set(-9, 2, -3, "lantern"); p.set(-9, 2, -8, "potted_flowering_azalea_bush"); p.set(-9, 2, -4, "candle[candles=3,lit=true]"); p.set(-11, 1, -6, "pale_oak_stairs[facing=west]");
+        for (int z = -9; z <= -3; z++) p.set(-9, 1, z, z % 2 == 0 ? CU : W); p.set(-10, 1, -9, W); p.set(-9, 2, -9, "lantern"); p.set(-9, 2, -3, "lantern"); for (int z : new int[]{-8, -4}) p.set(-9, 2, z, "potted_flowering_azalea_bush"); p.set(-11, 1, -6, "pale_oak_stairs[facing=west]");
         // 水族墙：玻璃后两格深
         p.fill(-17, 1, -9, -15, 5, -3, "prismarine_bricks"); p.fill(-16, 5, -8, -15, 5, -4, "sea_lantern"); p.fill(-16, 1, -8, -15, 1, -4, "sand"); p.fill(-16, 2, -8, -15, 4, -4, "water"); p.fill(-14, 2, -8, -14, 4, -4, "glass"); p.ring(-14, 1, -9, -14, -3, CU); p.ring(-14, 5, -9, -14, -3, CU); p.fill(-14, 2, -9, -14, 4, -9, CU); p.fill(-14, 2, -3, -14, 4, -3, CU);
         p.set(-16, 2, -8, "tube_coral_block"); p.set(-16, 3, -8, "fire_coral[waterlogged=true]"); p.set(-15, 2, -7, "brain_coral[waterlogged=true]"); p.set(-16, 2, -6, "horn_coral_block"); p.set(-16, 3, -6, "tube_coral_fan[waterlogged=true]"); p.set(-15, 2, -5, "seagrass"); p.set(-16, 2, -4, "brain_coral_block"); p.set(-16, 3, -4, "bubble_coral[waterlogged=true]"); p.set(-15, 2, -4, "sea_pickle[pickles=3,waterlogged=true]"); p.set(-15, 2, -8, "seagrass"); p.set(-16, 2, -7, "seagrass"); p.set(-16, 2, -5, "fire_coral_fan[waterlogged=true]");
-        Txt.shelf(p, -13, 2, -10, "east", "pale_oak", "tripwire_hook", "tripwire_hook", "tripwire_hook"); Txt.shelf(p, -13, 2, -2, "east", "pale_oak", "writable_book", "clock", "filled_map"); p.set(-13, 1, -10, "barrel[facing=up]"); p.set(-13, 1, -2, "barrel[facing=up]"); Txt.stand(p, -8, 1, -10, "east", "pale_oak", "black", false, "海湾酒店", "接待处");
+        Txt.shelf(p, -13, 2, -10, "east", "pale_oak", "tripwire_hook", "tripwire_hook", "tripwire_hook"); Txt.shelf(p, -13, 2, -2, "east", "pale_oak", "writable_book", "clock", "filled_map"); p.set(-13, 1, -10, "barrel[facing=up]"); p.set(-13, 1, -2, "barrel[facing=up]");
     }
     /** 东侧客房楼梯：上到平台为止，双扇门关闭。 */
     static void stairs(Pen p) {
         p.fill(12, 1, -9, 13, 2, -4, Q); p.fill(11, 1, -9, 11, 1, -4, Q); for (int z = -8; z <= -5; z++) { p.set(10, 1, z, "pale_oak_stairs[facing=east]"); p.set(11, 2, z, "pale_oak_stairs[facing=east]"); p.fill(12, 2, z, 13, 2, z, "pale_oak_planks"); } for (int z : new int[]{-9, -4}) { p.set(10, 1, z, W); p.set(10, 2, z, "lantern"); p.set(11, 2, z, "pale_oak_fence"); p.fill(12, 3, z, 13, 3, z, "pale_oak_fence"); }
-        Pen q = p.at(14, 0, -7).turn(1); Kit.door(q, 0, 3, 0, 2, "pale_oak", false); for (int z : new int[]{-8, -5}) { p.set(13, 5, z, Q + "_stairs[facing=east,half=top]"); p.set(13, 4, z, "end_rod[facing=west]"); } Txt.wall(p, 13, 5, -7, "west", "pale_oak", "black", true, "", "客房区域"); Txt.wall(p, 13, 5, -6, "west", "pale_oak", "black", true, "", "住客专用");
+        Pen q = p.at(14, 0, -7).turn(1); Kit.door(q, 0, 3, 0, 2, "pale_oak", false); for (int z : new int[]{-8, -5}) { p.set(13, 5, z, Q + "_stairs[facing=east,half=top]"); p.set(13, 4, z, "end_rod[facing=west]"); }
     }
     static void corners(Pen p) {
         for (int k : new int[]{-1, 1}) { int z = k < 0 ? -11 : -1, in = -k; String look = k < 0 ? "south" : "north"; Kit.rug(p, 7, Math.min(z, z + 2 * in), 11, Math.max(z, z + 2 * in), 1, "white", "light_blue"); Kit.sofa(p, 8, 10, 1, z, look, "cyan", "pale_oak"); p.set(9, 1, z + 2 * in, "pale_oak_trapdoor[facing=north,half=top]"); p.set(9, 2, z + 2 * in, "potted_blue_orchid"); Kit.plant(p, 13, 1, z, 1); Kit.plant(p, 6, 1, z, 2); }
-        // 西北角书报架，西南角行李
-        Kit.bookcase(p, -12, -10, 1, 2, -11); p.set(-9, 1, -11, W); p.set(-9, 2, -11, "potted_fern"); Kit.plant(p, -6, 1, -11, 1); p.set(-12, 1, -1, "chest[facing=north]"); p.set(-11, 1, -1, "barrel[facing=north]"); p.set(-11, 2, -1, "cyan_shulker_box"); p.set(-10, 1, -1, "orange_shulker_box"); Kit.plant(p, -6, 1, -1, 2);
+        // 西侧两角书报架
+        Kit.bookcase(p, -12, -10, 1, 2, -11); Kit.bookcase(p.at(0, 0, -6).turn(2), 10, 12, 1, 2, -5); for (int z : new int[]{-11, -1}) { p.set(-9, 1, z, W); p.set(-9, 2, z, "potted_fern"); Kit.plant(p, -6, 1, z, 2); }
     }
 }

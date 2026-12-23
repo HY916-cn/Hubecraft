@@ -1,24 +1,13 @@
 package lobby;
 
-/** 文字与展示：告示牌、悬挂告示牌、悬浮文字、物品展示框、展示架。 */
+/** 陈设用的实体与带数据的方块：方块展示实体、物品展示框、展示架、雕纹书架、旗帜。 */
 public final class Txt {
-    static String q(String s) { return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""; }
-    static String side(String color, boolean glow, String... l) { StringBuilder b = new StringBuilder("{color:\"" + color + "\",has_glowing_text:" + (glow ? 1 : 0) + "b,messages:["); for (int i = 0; i < 4; i++) b.append(i > 0 ? "," : "").append(q(i < l.length ? l[i] : "")); return b.append("]}").toString(); }
-    static String nbt(String id, String color, boolean glow, String... l) { String s = side(color, glow, l); return "{id:\"minecraft:" + id + "\",is_waxed:1b,front_text:" + s + ",back_text:" + s + "}"; }
-    /** 壁挂告示牌：每行至多 9 个汉字。(x,y,z) 为告示牌所在格，facing 为朝向。 */
-    public static void wall(Pen p, int x, int y, int z, String facing, String wood, String color, boolean glow, String... l) { p.set(x, y, z, wood + "_wall_sign[facing=" + facing + "]"); p.nbt(x, y, z, nbt("sign", color, glow, l)); }
-    /** 立式告示牌，facing 为正面朝向。 */
-    public static void stand(Pen p, int x, int y, int z, String facing, String wood, String color, boolean glow, String... l) { int r = switch (facing) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; p.set(x, y, z, wood + "_sign[rotation=" + r + "]"); p.nbt(x, y, z, nbt("sign", color, glow, l)); }
-    /** 悬挂告示牌（挂在方块下方），每行至多 6 个汉字。facing 为正面朝向。 */
-    public static void hang(Pen p, int x, int y, int z, String facing, String wood, String color, boolean glow, String... l) { int r = switch (facing) { case "south" -> 0; case "west" -> 4; case "north" -> 8; default -> 12; }; p.set(x, y, z, wood + "_hanging_sign[rotation=" + r + "]"); p.nbt(x, y, z, nbt("hanging_sign", color, glow, l)); }
-    /** 墙挑悬挂告示牌：牌面平行于 facing 所示方向。 */
-    public static void wallHang(Pen p, int x, int y, int z, String facing, String wood, String color, boolean glow, String... l) { p.set(x, y, z, wood + "_wall_hanging_sign[facing=" + facing + "]"); p.nbt(x, y, z, nbt("hanging_sign", color, glow, l)); }
-
     static String f(double v) { return String.format(java.util.Locale.ROOT, "%.4fd", v); }
     static String ff(double v) { return String.format(java.util.Locale.ROOT, "%.3ff", v); }
-    /** 悬浮文字（世界坐标），标签 lobby_guide；yaw 为 NaN 时始终朝向玩家。bg 为 ARGB 底色。 */
-    public static void label(G g, double x, double y, double z, double yaw, double scale, String color, int bg, String text) {
-        String t = "{text:" + q(text) + ",color:\"" + color + "\"}"; g.ents.add("{id:\"minecraft:text_display\",Pos:[" + f(x) + "," + f(y) + "," + f(z) + "],Rotation:[" + ff(Double.isNaN(yaw) ? 0 : yaw) + ",0f],Tags:[\"lobby_guide\"],billboard:\"" + (Double.isNaN(yaw) ? "vertical" : "fixed") + "\",alignment:\"center\",background:" + bg + ",line_width:400,shadow:0b,view_range:0.7f,text:" + t + ",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[" + ff(scale) + "," + ff(scale) + "," + ff(scale) + "]}}");
+    /** 方块展示实体：以 (x,y,z) 为中心、宽高深为 w×h×d 的方块，先绕自身进深轴转 roll 度，再绕竖轴转 yaw 度。more 为附加数据，如 "view_range:0.6f,"。 */
+    public static void block(G g, String tag, double x, double y, double z, double w, double h, double d, double yaw, double roll, String block, String more) {
+        double u = Math.toRadians(yaw) / 2, v = Math.toRadians(roll) / 2, a = Math.sin(u) * Math.sin(v), b = Math.sin(u) * Math.cos(v), c = Math.cos(u) * Math.sin(v), e = Math.cos(u) * Math.cos(v), px = w / 2, py = h / 2, pz = d / 2, tx = 2 * (b * pz - c * py), ty = 2 * (c * px - a * pz), tz = 2 * (a * py - b * px);
+        g.ents.add(String.format(java.util.Locale.ROOT, "{id:\"minecraft:block_display\",Pos:[%.4fd,%.4fd,%.4fd],Tags:[\"%s\"],block_state:{id:\"minecraft:%s\"},%stransformation:{left_rotation:[%.5ff,%.5ff,%.5ff,%.5ff],right_rotation:[0f,0f,0f,1f],translation:[%.4ff,%.4ff,%.4ff],scale:[%.4ff,%.4ff,%.4ff]}}", x, y, z, tag, block, more, a, b, c, e, -(px + e * tx + b * tz - c * ty), -(py + e * ty + c * tx - a * tz), -(pz + e * tz + a * ty - b * tx), w, h, d));
     }
     static int dir(String f) { return switch (f) { case "down" -> 0; case "up" -> 1; case "north" -> 2; case "south" -> 3; case "west" -> 4; default -> 5; }; }
     /** 物品展示框：位于 (x,y,z) 格、贴在 facing 反方向的墙上。item 为物品 SNBT，如 {id:"minecraft:bread",count:1}。 */

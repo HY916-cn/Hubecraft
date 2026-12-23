@@ -9,8 +9,8 @@ final class SeaWheel {
     static final String[] CAB = {"red", "orange", "yellow", "lime", "cyan", "blue", "light_blue", "purple", "magenta", "pink", "yellow", "orange"};
 
     static void build(G g, Terrain t) {
-        Pen w = SeaKit.world(g).at(CX, 0, CZ); deck(g, w); podium(w); wheel(w); frame(w);
-        Txt.stand(w, -4, DECK + 1, -10, "north", "pale_oak", "black", true, "海湾摩天轮", "登上台座", "走进轿厢看海"); Meta.add("poi", "海湾摩天轮", CX + .5, FLOOR + 1, CZ + .5, 180, "栈桥尽头的观景摩天轮，最低处的轿厢可以走进去"); Meta.add("view", "栈桥尽头观海台", CX + .5, DECK + 1, CZ + 10.5, 0, "面向外海群岛");
+        Pen w = SeaKit.world(g).at(CX, 0, CZ); deck(g, w); podium(w); wheel(w); frame(w); for (int x = 5; x <= 8; x++) g.h[G.col(x, CZ - 8)] = DECK; Board.gate(g, 7, CZ - 8, "north", "摩天轮"); // 地名牌立在台座北阶东侧
+        Meta.add("poi", "摩天轮", CX + .5, FLOOR + 1, CZ + .5, 180, "栈桥尽头的观景摩天轮，最低处的轿厢可以走进去"); Meta.add("view", "栈桥尽头观海台", CX + .5, DECK + 1, CZ + 10.5, 0, "面向外海群岛");
     }
 
     /** 圆形平台：放射拼花、栏杆、灯柱与桩基。 */
@@ -22,7 +22,7 @@ final class SeaWheel {
         }
         for (int i = 0; i < 12; i++) { double a = Math.toRadians(i * 30 + 15); int x = (int) Math.round(12.9 * Math.cos(a)), z = (int) Math.round(12.9 * Math.sin(a)); w.set(x, DECK + 1, z, "stripped_pale_oak_wood"); w.set(x, DECK + 2, z, "lantern"); int px = (int) Math.round(11 * Math.cos(a)), pz = (int) Math.round(11 * Math.sin(a)); SeaKit.pile(w, px, DECK - 2, pz, "spruce_wood"); }
         for (int[] q : new int[][]{{6, 0}, {-6, 0}, {0, 6}, {0, -6}, {5, 5}, {-5, 5}, {5, -5}, {-5, -5}}) SeaKit.pile(w, q[0], DECK - 2, q[1], "spruce_wood");
-        Kit.bench(w, -1, DECK + 1, 11, 3, "south", "pale_oak"); for (int s : new int[]{-1, 1}) { w.fill(s * 6, DECK + 1, 9, s * 6, DECK + 1, 9, "pale_oak_stairs[facing=north]"); w.set(s * 5, DECK + 1, 9, "pale_oak_stairs[facing=north]"); w.set(s * 9, DECK + 1, 3, "composter[level=8]"); w.set(s * 9, DECK + 2, 3, "flowering_azalea_leaves"); w.set(s * 9, DECK + 1, -3, "composter[level=8]"); w.set(s * 9, DECK + 2, -3, "azalea_leaves"); }
+        for (int s : new int[]{-1, 1}) { w.fill(s * 4, DECK + 1, 11, s * 5, DECK + 1, 11, "pale_oak_stairs[facing=north]"); w.set(s * 11, DECK + 1, 3, "composter[level=8]"); w.set(s * 11, DECK + 2, 3, "flowering_azalea_leaves"); w.set(s * 11, DECK + 1, -3, "composter[level=8]"); w.set(s * 11, DECK + 2, -3, "azalea_leaves"); }
     }
     /** 登轮台座：圆鼓形，南北各一道宽阶。 */
     static void podium(Pen w) {

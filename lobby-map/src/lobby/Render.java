@@ -194,8 +194,10 @@ public final class Render {
     /** 透视相机：yaw/pitch 与游戏内一致（yaw 0 朝南，180 朝北；pitch 向下为正），fov 为竖直视角。 */
     public BufferedImage persp(double x, double y, double z, double yaw, double pitch, double fov, int w, int h) {
         double[][] b = basis(yaw, pitch); double tv = Math.tan(Math.toRadians(fov / 2)), th = tv * w / h;
-        return run(w, h, 2 * tv / h, (u, v, o) -> { double dx = b[0][0] + b[1][0] * u * th + b[2][0] * v * tv, dy = b[0][1] + b[1][1] * u * th + b[2][1] * v * tv, dz = b[0][2] + b[1][2] * u * th + b[2][2] * v * tv; double l = Math.sqrt(dx * dx + dy * dy + dz * dz); o[0] = x; o[1] = y; o[2] = z; o[3] = dx / l + 1e-9; o[4] = dy / l + 1e-9; o[5] = dz / l + 1e-9; });
+        BufferedImage im = run(w, h, 2 * tv / h, (u, v, o) -> { double dx = b[0][0] + b[1][0] * u * th + b[2][0] * v * tv, dy = b[0][1] + b[1][1] * u * th + b[2][1] * v * tv, dz = b[0][2] + b[1][2] * u * th + b[2][2] * v * tv; double l = Math.sqrt(dx * dx + dy * dy + dz * dz); o[0] = x; o[1] = y; o[2] = z; o[3] = dx / l + 1e-9; o[4] = dy / l + 1e-9; o[5] = dz / l + 1e-9; });
+        if (props == null) props = new Props(this); props.draw(im, new double[]{x, y, z}, yaw, b, th, tv); return im;
     }
+    Props props;
     /** 正交相机：以 (x,y,z) 为画面中心，画面宽 span 格。 */
     public BufferedImage ortho(double x, double y, double z, double yaw, double pitch, double span, int w, int h) {
         double[][] b = basis(yaw, Math.min(pitch, 89.9999)); double hw = span / 2, hh = hw * h / w; boolean o1 = outside; outside = false; double px = span / w;

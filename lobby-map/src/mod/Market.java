@@ -9,6 +9,6 @@ public final class Market {
     public static void build(G g, Terrain t) {
         MarketFlower.build(g, site(g, "M0")); MarketCafe.build(g, site(g, "M2")); MarketBooks.build(g, site(g, "M4"));
         MarketToys.build(g, site(g, "M6")); MarketInn.build(g, site(g, "M8")); MarketCraft.tailor(site(g, "M10")); MarketCraft.pottery(site(g, "M11"));
-        MarketCourt.build(g); MarketStreet.build(g);
+        MarketCourt.build(g, t); MarketStreet.build(g);
     }
 }

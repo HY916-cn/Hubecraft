@@ -12,8 +12,8 @@ public final class Hotel {
         Meta.add("poi", "海湾酒店", CX + .5, Y + 1, Z - 5.5, 0, "大堂有一面珊瑚水族墙，穿过拱廊就是泳池与大海"); Meta.add("view", "酒店泳池平台", CX + .5, Y + 1, SeaPool.Z2 - 1.5, 0, "临海泳池，远处是摩天轮与群岛");
     }
 
-    /** 平整建筑周边，西侧保留山脚挡墙。 */
-    static void site(G g) { for (int x = -175; x <= -127; x++) for (int z = 116; z <= 138; z++) { if ((g.occ(x, z) & G.ROAD) != 0 || x > -129 && z > 135) continue; double h = g.hi(x, z); if (x < -174 && h > Y + 1 || z < 118 && h != Y) continue; SeaKit.ground(g, x, z, Y, z < 122 || x > -129 || x < -174 ? PAVE : "stone", "smooth_sandstone_slab", "stone"); g.mark(x, z, G.BUILD); } }
+    /** 平整建筑周边，西侧保留山脚挡墙；门廊正对的坡脚收低，隔路也看得到地名牌。 */
+    static void site(G g) { for (int x = -175; x <= -127; x++) for (int z = 116; z <= 138; z++) { if ((g.occ(x, z) & G.ROAD) != 0) continue; double h = g.hi(x, z); if (x < -174 && h > Y + 1 || z < 118 && h != Y) continue; SeaKit.ground(g, x, z, x == -153 && z == 116 ? Y + .5 : Y, z < 122 || x > -130 || x < -174 || z > 137 ? PAVE : "stone", "smooth_sandstone_slab", "stone"); g.mark(x, z, G.BUILD); } for (int z = 105; z <= 107; z++) { SeaKit.ground(g, CX, z, Y + 1, "moss_block", "smooth_sandstone_slab", "dirt"); g.mark(CX, z, G.KEEP); } }
 
     // ---------- 体量 ----------
     static void shell(Pen p) {
@@ -27,9 +27,9 @@ public final class Hotel {
     static void band(Pen p, int x1, int z1, int x2, int z2, int y) { p.ring(x1, y, z1, x2, z2, CU + "_slab[type=bottom]"); }
 
     // ---------- 门窗 ----------
-    /** 窗：中心 c、楼面 y；w=1 为三格落地窗，w=0 为单格窗；arch 起拱。室内以帘幕与灯光作衬。 */
+    /** 窗：中心 c、楼面 y；w=1 为三格落地窗，w=0 为单格窗；arch 起拱。室内以帘幕与灯光作衬，贴近步道的一、二层都亮灯或拉帘。 */
     static void win(Pen q, int c, int y, int w, boolean arch, int seed) {
-        int h = arch ? 3 : 2, a = q.wx(c, 0), b = q.wz(c, 0), mood = G.hash(a, y * 7 + seed, b, 431) % 5; for (int i = -w - 1; i <= w + 1; i++) for (int j = 0; j <= h + 1; j++) { boolean in = Math.abs(i) <= w && j >= 1 && j <= h; if (!in) { q.set(c + i, y + j, -1, Q); continue; }
+        int h = arch ? 3 : 2, a = q.wx(c, 0), b = q.wz(c, 0), mood = G.hash(a, y * 7 + seed, b, 431) % (y > F1 ? 5 : 3); for (int i = -w - 1; i <= w + 1; i++) for (int j = 0; j <= h + 1; j++) { boolean in = Math.abs(i) <= w && j >= 1 && j <= h; if (!in) { q.set(c + i, y + j, -1, Q); continue; }
             q.set(c + i, y + j, 0, "air"); q.set(c + i, y + j, -1, "glass_pane"); q.set(c + i, y + j, -2, mood < 2 ? (w > 0 && i != 0 && mood == 0 || j == 3 ? "white_wool" : "ochre_froglight") : mood == 2 ? (i == 0 ? "light_blue_wool" : "white_wool") : i == 0 ? "gray_concrete" : "white_wool"); }
         if (arch && w > 0) for (int s : new int[]{-1, 1}) q.set(c + s, y + h, 0, Q + "_stairs[facing=" + (s < 0 ? "west" : "east") + ",half=top]");
     }
@@ -83,10 +83,11 @@ public final class Hotel {
     // ---------- 北侧入口 ----------
     static void porch(Pen p) {
         for (int x : new int[]{-6, -2, 2, 6}) { p.set(x, 1, -15, "chiseled_quartz_block"); p.fill(x, 2, -15, x, 4, -15, "quartz_pillar"); } p.fill(-6, 5, -15, 6, 5, -15, Q); for (int x : new int[]{-6, 6}) p.fill(x, 5, -14, x, 5, -13, Q); for (int c = -4; c <= 4; c += 4) for (int s : new int[]{-1, 1}) p.set(c + s, 4, -15, Q + "_stairs[facing=" + (s < 0 ? "west" : "east") + ",half=top]"); p.fill(-5, 5, -14, 5, 5, -13, "stripped_pale_oak_wood[axis=x]"); Kit.lowHip(p, -6, -15, 6, -13, 6, Kit.TEAL, 1); p.fill(-7, 6, -12, 7, 6, -12, Q); for (int x : new int[]{-4, 0, 4}) p.set(x, 4, -14, "lantern[hanging=true]");
-        Txt.wall(p, 0, 5, -16, "north", "pale_oak", "black", true, "", "海湾酒店"); for (int x : new int[]{-1, 1}) p.set(x, 5, -16, "air");
+        p.fill(-3, 5, -16, 3, 6, -16, Q); Board.gate(p, -2, -17, 2, -17, 5, "north", "海湾酒店"); // 雨棚檐口正中的白石门楣与地名牌
     }
     static void yard(G g, Pen p) {
         for (int s : new int[]{-1, 1}) { for (int x = 9; x <= 21; x++) { p.set(s * x, 0, -13, "grass_block"); if (x % 4 != 0) p.set(s * x, 1, -13, SeaBeach.HEDGE.at(p.wx(s * x, -13), Y + 1, p.wz(s * x, -13))); else p.set(s * x, 1, -13, "allium"); } Kit.plant(p, s * 8, 1, -13, 1); for (int x : new int[]{9, 19}) if ((g.occ(p.wx(s * x, -15), p.wz(s * x, -15)) & G.ROAD) == 0) SeaPier.lamp(p, s * x, 1, -15, true); }
-        for (int z = -14; z <= 3; z++) { p.set(25, 1, z, Math.floorMod(z, 6) == 0 ? "cut_sandstone" : "sandstone_wall"); if (Math.floorMod(z, 6) == 0) p.set(25, 2, z, "lantern"); }
+        // 东侧步道临海一边的矮墙，至拱廊东端转角
+        for (int z = -14; z <= 4; z++) { p.set(25, 1, z, Math.floorMod(z, 6) == 0 || z == 4 ? "cut_sandstone" : "sandstone_wall"); if (Math.floorMod(z, 6) == 0) p.set(25, 2, z, "lantern"); } p.fill(19, 1, 4, 24, 1, 4, "sandstone_wall");
     }
 }

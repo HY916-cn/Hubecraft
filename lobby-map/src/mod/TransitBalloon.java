@@ -18,8 +18,8 @@ final class TransitBalloon {
         int mouth = cy - (int) low; for (int a = -2; a <= 2; a += 4) for (int c = -2; c <= 2; c += 4) for (int q = y + 2; q < mouth; q++) g.set(cx + a, q, cz + c, q == y + 2 ? "dark_oak_fence" : "iron_chain"); b.walls(-2, 4, -2, 2, 4, 2, "dark_oak_fence"); for (int a = -1; a <= 1; a++) { b.set(a, 4, 0, "dark_oak_fence"); b.set(0, 4, a, "dark_oak_fence"); } b.set(0, 4, 0, "waxed_copper_block"); b.set(0, 5, 0, "shroomlight"); b.set(1, 3, 1, "air"); for (int s = -1; s <= 1; s += 2) { b.set(3 * s, 1, 0, "brown_wool"); b.set(3 * s, 0, 0, "brown_wool"); }
         return cy;
     }
-    /** 系留索：自球囊腰部垂到台面四处系缆桩。 */
-    static void moor(int cx, int y, int cz, int r) { for (int a = -r; a <= r; a += 2 * r) for (int c = -r; c <= r; c += 2 * r) { int x = cx + a, z = cz + c, q = y + 2; g.set(x, y, z, "stripped_spruce_log"); g.set(x, y + 1, z, "spruce_fence"); while (q < y + 40 && g.air(x, q, z)) g.set(x, q++, z, "iron_chain"); } }
+    /** 系留索：自球囊腰部垂到台面四处系缆桩，分布在吊篮两侧与背面，open 一侧留作登篮通道。 */
+    static void moor(int cx, int y, int cz, String open) { Pen b = Pen.site(g, cx, y, cz, open); for (int[] c : new int[][]{{-8, 0}, {8, 0}, {-4, -7}, {4, -7}}) { int x = b.wx(c[0], c[1]), z = b.wz(c[0], c[1]), q = y + 2; g.set(x, y, z, "stripped_spruce_log"); g.set(x, y + 1, z, "spruce_fence"); while (q < y + 40 && g.air(x, q, z)) g.set(x, q++, z, "iron_chain"); } }
     /** 横卧球囊的饱满度：x 沿囊身，囊口 −6，囊顶 5。 */
     static double swell(int x) { return x < 0 ? .62 + .38 * Math.sin((x + 6) / 6.0 * Math.PI / 2) : Math.sqrt(1 - x * x / 30.0); }
     /** 横卧球囊内外的判定，v 为离地高度。 */
@@ -35,13 +35,13 @@ final class TransitBalloon {
     }
     /** 风向袋：木杆顶端橙白相间的布袋，随风朝东。 */
     static void sock(int x, int y, int z) { g.set(x, y, z, "polished_andesite"); for (int q = 1; q <= 7; q++) g.set(x, y + q, z, "spruce_fence"); g.set(x, y + 8, z, ROD); g.set(x + 1, y + 7, z, "orange_wool"); g.set(x + 2, y + 7, z, "white_wool"); g.set(x + 3, y + 7, z, "orange_wool"); g.set(x + 4, y + 7, z, "white_wool_slab[type=bottom]"); g.set(x + 5, y + 7, z, "orange_wool_slab[type=bottom]"); g.set(x, y + 3, z + 1, "air"); }
-    /** 售票亭：八角条纹布顶，正面柜台，背面小门。 */
-    static void kiosk(Pen p, String a, String b, String title, String... note) {
+    /** 售票亭：八角条纹布顶，正面柜台，四周一圈铺装 pave。 */
+    static void kiosk(Pen p, String a, String b, String pave) {
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) p.set(x, 0, z, pave);
         for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { double d = Math.hypot(x, z); int k = Math.floorMod((int) Math.floor((Math.atan2(z, x) / Math.PI + 2) * 4 + .5), 2), ax = Math.abs(x), az = Math.abs(z); String c = k == 0 ? a : b; if (d > 3.7) continue; p.mark(x, z, G.BUILD); for (int y = 1; y <= 8; y++) p.set(x, y, z, "air"); if (Math.max(ax, az) <= 2) p.set(x, 0, z, "stripped_spruce_wood");
             if (ax == 2 && az == 2) p.fill(x, 1, z, x, 3, z, "stripped_birch_log"); else if (z == 2 && ax < 2) p.set(x, 1, z, "barrel[facing=south]"); else if (ax == 2 && az < 2 || z == -2 && ax < 2) { p.fill(x, 1, z, x, 3, z, "birch_planks"); if (ax == 2 && z == 0) p.set(x, 2, z, "glass_pane"); }
             p.set(x, 4, z, d > 2.9 ? c + "_wool_slab[type=bottom]" : c + "_wool"); if (d <= 2.3) p.set(x, 5, z, d > 1.6 ? c + "_wool_slab[type=bottom]" : c + "_wool"); if (d <= 1.1) p.set(x, 6, z, d > .5 ? c + "_wool_slab[type=bottom]" : c + "_wool"); }
-        for (int y = 1; y <= 2; y++) p.set(0, y, -2, "birch_door[facing=north,half=" + (y == 1 ? "lower" : "upper") + "]"); p.set(0, 7, 0, "gold_block"); p.set(0, 8, 0, ROD); p.set(0, 3, 0, LAMP + "[hanging=true]"); for (int s = -1; s <= 1; s += 2) { p.set(s, 1, -1, "barrel[facing=up]"); Txt.shelf(p, s, 2, -1, "south", "birch", s < 0 ? "map" : "spyglass", s < 0 ? "paper" : "compass", s < 0 ? "name_tag" : "leather_helmet"); } p.set(-1, 2, 2, "potted_red_tulip"); p.set(1, 2, 2, "bell[attachment=floor,facing=south]");
-        plate(p, 0, 1, 3, title, note);
+        p.set(0, 7, 0, "gold_block"); p.set(0, 8, 0, ROD); p.set(0, 3, 0, LAMP + "[hanging=true]"); for (int s = -1; s <= 1; s += 2) { p.set(s, 1, -1, "barrel[facing=up]"); Txt.shelf(p, s, 2, -1, "south", "birch", s < 0 ? "map" : "spyglass", s < 0 ? "paper" : "compass", s < 0 ? "name_tag" : "leather_helmet"); } p.set(-1, 2, 2, "potted_red_tulip"); p.set(1, 2, 2, "bell[attachment=floor,facing=south]");
     }
     /** 圆形场地边缘的观景栏杆：仅在外侧有明显落差处设置。 */
     static void rim(int cx, int cz, double r, int y, double drop, String bar) {

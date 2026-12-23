@@ -34,17 +34,10 @@ final class HarborKit {
     static void pilaster(Pen p, int x, int y1, int y2, int z, String base, String shaft, String cap) { p.set(x, y1, z, base); p.fill(x, y1 + 1, z, x, y2 - 1, z, shaft); p.set(x, y2, z, cap); }
 
     // ---------- 陈设 ----------
-    /** 垂挂植物：叶簇沿墙顶垂下。 */
-    static void drape(Pen p, int x, int y, int z, int len, String leaf) { for (int i = 0; i < len; i++) if (p.air(x, y - i, z)) p.set(x, y - i, z, leaf); else break; }
     /** 盆栽：陶盆与花木。 */
     static void pot(Pen p, int x, int y, int z, String leaf) { p.set(x, y, z, "decorated_pot"); p.set(x, y + 1, z, leaf); }
 
-    // ---------- 店招 ----------
-    /** 墙面大字：中心在 (x,y,z) 格，字面贴在该格朝 +Z 的一面外侧。 */
-    static void title(Pen p, double x, double y, int z, double scale, String color, String text) {
-        int q = (int) Math.floor(x); double fx = x - q; String f = p.dir("south"); int ex = p.wx(1, 0) - p.wx(0, 0), ez = p.wz(1, 0) - p.wz(0, 0), ax = p.wx(0, 1) - p.wx(0, 0), az = p.wz(0, 1) - p.wz(0, 0);
-        double yaw = switch (f) { case "south" -> 0; case "west" -> 90; case "north" -> 180; default -> 270; }; Txt.label(p.g, p.wx(q, z) + .5 + ex * fx + ax * .54, p.oy + y - .15 * scale, p.wz(q, z) + .5 + ez * fx + az * .54, yaw, scale, color, 0, text);
-    }
+    // ---------- 图案 ----------
     /** 像素画：字符按 ink 映射为方块，'.' 跳过；rows 自上而下，贴 z 平面。 */
     static void pixels(Pen p, int x, int y, int z, java.util.function.Function<Character, String> ink, String... rows) { for (int j = 0; j < rows.length; j++) for (int i = 0; i < rows[j].length(); i++) if (rows[j].charAt(i) != '.') p.set(x + i, y + rows.length - 1 - j, z, ink.apply(rows[j].charAt(i))); }
 }
