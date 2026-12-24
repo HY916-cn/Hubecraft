@@ -1,0 +1,14 @@
+name: HubecraftRides
+version: '1.0.0'
+main: rides.plugin.RidesPlugin
+api-version: '26.3'
+description: 大厅载具：摩天轮、环岛列车、热气球
+commands:
+  rides:
+    description: 管理大厅载具
+    usage: /rides <clear|restore|status|reload>
+    permission: hubecraft.rides.admin
+permissions:
+  hubecraft.rides.admin:
+    description: 使用 /rides 命令
+    default: op
