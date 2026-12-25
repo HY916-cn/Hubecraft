@@ -3,14 +3,14 @@ package mod;
 import lobby.*;
 import java.util.function.DoubleBinaryOperator;
 
-/** 栈桥尽头的观景摩天轮：双圈轮缘、十二个彩色轿厢，最低处的轿厢南北敞开，可由台座走入。 */
+/** 栈桥尽头的观景摩天轮：双圈轮缘、十二个彩色座舱，最低处的座舱南北敞开，可由台座走入。 */
 final class SeaWheel {
     static final int CX = 0, CZ = 205, DECK = 65, FLOOR = 69, R = 16, CY = FLOOR + 4 + R;
     static final String[] CAB = {"red", "orange", "yellow", "lime", "cyan", "blue", "light_blue", "purple", "magenta", "pink", "yellow", "orange"};
 
     static void build(G g, Terrain t) {
         Pen w = SeaKit.world(g).at(CX, 0, CZ); deck(g, w); podium(w); wheel(w); frame(w); for (int x = 5; x <= 8; x++) g.h[G.col(x, CZ - 8)] = DECK; Board.medal(g, 8, CZ - 8, "north", "海滨", 1, "摩天轮"); // 圆章立在台座北阶东侧
-        Meta.add("poi", "摩天轮", CX + .5, FLOOR + 1, CZ + .5, 180, "栈桥尽头的观景摩天轮，最低处的轿厢可以走进去"); Meta.add("view", "栈桥尽头观海台", CX + .5, DECK + 1, CZ + 10.5, 0, "面向外海群岛");
+        Meta.add("poi", "摩天轮", CX + .5, FLOOR + 1, CZ + .5, 180, "栈桥尽头的观景摩天轮，最低处的座舱可以走进去"); Meta.add("view", "栈桥尽头观海台", CX + .5, DECK + 1, CZ + 10.5, 0, "面向外海群岛");
     }
 
     /** 圆形平台：放射拼花、栏杆、灯柱与桩基。 */
@@ -60,7 +60,7 @@ final class SeaWheel {
         c.fill(0, 0, -4, 0, 0, 4, "polished_deepslate"); c.fill(-1, -1, -1, 1, 1, 1, "white_concrete");
         for (int i = 0; i < 12; i++) { int x = rx(R, i * 30), y = ry(R, i * 30); c.fill(x, y, -1, x, y, 1, "smooth_quartz"); cabin(c.at(x, y - 4, 0), CAB[i], i == 6); }
     }
-    /** 轿厢：底板 y=0，篮身、窗带与弧顶，共 4 格高。open 时南北敞开，内设两席对坐。 */
+    /** 座舱：底板 y=0，篮身、窗带与弧顶，共 4 格高。open 时南北敞开，内设两席对坐。 */
     static void cabin(Pen p, String c, boolean open) {
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) { boolean mid = x == 0 && z == 0; String in = x < 0 ? "east" : "west"; p.set(x, 0, z, x == 0 ? c + "_concrete" : c + "_concrete_stairs[facing=" + in + ",half=top]"); p.set(x, 3, z, x == 0 ? c + "_concrete" : c + "_concrete_stairs[facing=" + in + "]"); if (mid) { p.set(x, 2, z, "ochre_froglight"); continue; } p.set(x, 1, z, c + "_concrete"); p.set(x, 2, z, x != 0 && z != 0 ? "white_concrete" : "white_stained_glass"); }
         if (open) { p.clear(0, 1, -1, 0, 2, 1); for (int x : new int[]{-1, 1}) for (int z = -1; z <= 1; z++) { p.set(x, 1, z, "white_concrete_stairs[facing=" + (x < 0 ? "west" : "east") + "]"); p.set(x, 2, z, z == 0 ? "white_stained_glass_pane" : "pale_oak_fence"); } }
