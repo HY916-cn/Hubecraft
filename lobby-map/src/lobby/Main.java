@@ -24,7 +24,7 @@ public final class Main {
     }
 
     /** 场景模块（src/mod）按顺序执行 build；植被完成后再执行 after。缺失的模块与方法跳过。 */
-    static final String MODS = "Plaza,Hall,Axis,Town,Market,Upper,Seafront,Harbor,Hotel,Lighthouse,Stations,Undersea,Fresco,Balloon,Festival,Garden,West,Terraces,Falls,Games,Parkour,Isles,Guide,SceneShore,SceneTown,ScenePort,SceneWood,SceneBack,SceneCore,SceneSea,Green,Model";
+    static final String MODS = "Plaza,Hall,Axis,Town,Market,Upper,Seafront,Harbor,Hotel,Lighthouse,Stations,Undersea,Fresco,Balloon,Festival,Garden,West,Terraces,Falls,Games,Parkour,Isles,Guide,SceneShore,SceneTown,ScenePort,SceneWood,SceneBack,SceneCore,SceneSea,Grotto,Green,Model";
     static void modules(G g, Terrain t, String list, String step) throws Exception {
         for (String m : list.split(",")) { java.lang.reflect.Method f; try { f = Class.forName("mod." + m, true, Thread.currentThread().getContextClassLoader()).getMethod(step, G.class, Terrain.class); } catch (ClassNotFoundException | NoSuchMethodException e) { continue; } long s = System.currentTimeMillis(); f.invoke(null, g, t); log(" " + m + " " + (System.currentTimeMillis() - s) + "ms"); }
     }

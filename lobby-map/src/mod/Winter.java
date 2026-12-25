@@ -27,7 +27,7 @@ public final class Winter {
     }
     /** 被雪盖住的苔藓：多数换成雪块，其余换成带雪的草方块，台阶侧面一并变白；上面开着花的保留土层。土层侧面露出的苔藓换成积雪与岩石。 */
     static void white() {
-        for (int z = G.Z0; z <= G.Z1; z++) for (int x = G.X0; x <= G.X1; x++) for (int y = g.top(x, z); y > G.SEA; y--) { if (!g.get(x, y, z).is(Blocks.MOSS_BLOCK)) continue; int k = k(x, y + 1, z); boolean snow = g.get(x, y + 1, z).is(Blocks.SNOW); if (snow || k == PLANT) g.set(x, y, z, snow && G.rnd(x, y, z, 512) < .8 ? "snow_block" : "grass_block[snowy=true]"); else if (bare(x, y, z)) g.set(x, y, z, G.rnd(x, y, z, 513) < .6 ? "snow_block" : rock(x, y, z)); }
+        for (int z = G.Z0; z <= G.Z1; z++) for (int x = G.X0; x <= G.X1; x++) for (int y = g.top(x, z); y > G.SEA; y--) { if (!g.get(x, y, z).is(Blocks.MOSS_BLOCK) || Grotto.inside(x, y, z)) continue; int k = k(x, y + 1, z); boolean snow = g.get(x, y + 1, z).is(Blocks.SNOW); if (snow || k == PLANT) g.set(x, y, z, snow && G.rnd(x, y, z, 512) < .8 ? "snow_block" : "grass_block[snowy=true]"); else if (bare(x, y, z)) g.set(x, y, z, G.rnd(x, y, z, 513) < .6 ? "snow_block" : rock(x, y, z)); }
     }
     /** 压在土层里、侧面朝外的苔藓：山坡的陡坎与滑道切开的断面。 */
     static boolean bare(int x, int y, int z) { if (g.air(x, y + 1, z) || warm(x, y, z)) return false; for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (G.in(x + d[0], z + d[1]) && g.air(x + d[0], y, z + d[1])) return true; return false; }
@@ -47,8 +47,8 @@ public final class Winter {
         for (int i = 0; i < g.v.length; i++) { if (KIND[g.v[i]] != LEAF) continue; int c0 = i % L, y0 = i / L + G.Y0; if (warm(c0 % G.SX + G.X0, y0, c0 / G.SX + G.Z0)) continue; Integer to = leaf.get((int) g.v[i]); if (to != null) { g.v[i] = (char) (int) to; if (G.name(G.STATES[to]).startsWith("pale")) rime(i, c0 % G.SX + G.X0, y0, c0 / G.SX + G.Z0, .62); continue; } String n = G.name(G.STATES[g.v[i]]); if (n.equals("oak_leaves") || n.equals("birch_leaves")) { int c = i % L, x = c % G.SX + G.X0, z = c / G.SX + G.Z0; if (G.noise(x * .045, z * .045, 501) > .05) { g.v[i] = (char) G.id(G.b("pale_oak_leaves")); rime(i, x, y0, z, .34); } } }
     }
 
-    /** 花店与玻璃花房室内保温，花木照常开放。 */
-    static boolean warm(int x, int y, int z) { return x >= 47 && x <= 57 && z >= -7 && z <= 4 && y >= 80 && y <= 87; }
+    /** 花店与玻璃花房室内保温，铁路隧道的洞窟四季如春，花木照常开放。 */
+    static boolean warm(int x, int y, int z) { return x >= 47 && x <= 57 && z >= -7 && z <= 4 && y >= 80 && y <= 87 || Grotto.inside(x, y, z); }
     /** 雾凇：树冠外层一部分叶块换成雪块，内部保持叶片通透。 */
     static void rime(int i, int x, int y, int z, double p) { if (G.rnd(x, y, z, 511) < p && (g.air(x, y + 1, z) || g.air(x + 1, y, z) || g.air(x - 1, y, z) || g.air(x, y, z + 1) || g.air(x, y, z - 1))) g.v[i] = SNOW; }
     static final char SNOW = (char) G.id(Blocks.SNOW_BLOCK.defaultBlockState());
