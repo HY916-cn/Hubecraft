@@ -31,7 +31,7 @@ final class RideShot {
             case "train" -> train(Double.parseDouble(q), 2);
             case "stop" -> { Settings.Station st = set.train().stations().get(Integer.parseInt(q)); train(st.stop(), st.side()); for (int i = 0; i < Layout.CARS; i++) for (Dock d : Dock.find(new RideGrid(g), route.car(st.stop() + (1 - i) * Layout.PITCH), st.side())) for (int j = 0; j < Layout.BAYS; j++) { Dock.Plank b = d.planks().get(j); boolean o = b.laid() != null; Vector3f z = new Vector3f((float) ((o ? b.length() : Layout.FLAP) / Layout.PLANK), 1, o ? (float) (b.width() / Layout.BAY) : 1); Pose p = o ? b.laid() : b.shut(); if (v == null) { if (plain) g.ents.addAll(PlainView.plank(p, z)); } else if (!plain) v.part(p, Layout.plank(j), 0, z); } }
             case "wheel" -> {
-                double t = Double.parseDouble(q) * 20; Wheel w = set.wheel().wheel(); for (int i = 0; i < 3; i++) put(w.rim(t, i), Layout.RIM_PART, i == 0 ? PlainView.wheel(w.rim(t, 0)) : List.of()); put(w.rim(t, 0), Layout.HUB_PART, List.of());
+                double t = Double.parseDouble(q) * 20; Wheel w = set.wheel().wheel(); for (int i = 0; i < 3; i++) put(w.rim(t, i), Layout.RIM_PART, i == 0 ? PlainView.wheel(w.rim(t, 0)) : List.of()); put(w.rim(t, 0), Layout.HUB_PART, List.of()); put(w.hub(), Layout.CREST_PART, List.of());
                 for (int i = 0; i < Wheel.CABINS; i++) { Pose p = w.cabin(t, i); double o = w.open(t, i); put(p, Layout.cabinPart(i, o > 0), PlainView.cabin(p, i)); if (o > 0) { put(Layout.lid(p, o), Layout.lidPart(i), List.of()); put(Layout.door(p, o), Layout.doorPart(i), List.of()); } sit(p, Layout.CABIN, i * 40); }
             }
             case "balloon" -> {

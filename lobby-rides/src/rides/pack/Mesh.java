@@ -69,6 +69,8 @@ public final class Mesh {
         for (int i = 0; i < n; i++) { double t = h - (i < n / 2 ? 2 * i : 2 * (n - i) - 1) * e; Box b = axis == 'x' ? new Box(m, x - t, y - r, z - k, x + t, y + r, z + k) : axis == 'y' ? new Box(m, x - k, y - t, z - r, x + k, y + t, z + r) : new Box(m, x - k, y - r, z - t, x + k, y + r, z + t); b.part = id; b.mat[axis == 'x' ? 4 : 0] = b.mat[axis == 'x' ? 5 : 1] = null; boxes.add(b.rot(axis, 360.0 / sides * i, x, y, z).glow(Math.max(glow, lit))); }
     }
 
+    /** 十六边的圆环，轴沿 z，圆心 (x,y)，自 r0 到 r1。相邻两段的正反面错开一点，靠前的一段裁成楔形，接缝正好在折角上。 */
+    void hoop(Mat m, double x, double y, double r0, double r1, double z0, double z1, double px) { double h = r1 * Math.tan(Math.PI / 16), e = scale * .0008; for (int i = 0; i < 16; i++) { double d = i % 2 * e, c = Math.PI / 2 + Math.PI / 8 * i; Box b = box(m, x - h, y + r0, z0 + d, x + h, y + r1, z1 - d).only(2, 3, 4, 5).density(px); if (i % 2 == 0) b.face(Mat.clip(m, p -> Math.abs(Math.IEEEremainder(Math.atan2(p.Y - y, p.X - x) - c, 2 * Math.PI)) < Math.PI / 16), 4, 5); b.rot('z', 22.5 * i, x, y, 0); } }
     /** 圆角：圆心 (x,y)、半径 r 的三片弧板，沿 z 拉伸。q 为象限，0 在 +x+y，按 +x 转向 +y 的方向数。set 在转到位之前设置各面，此时 1 为外侧、0 为内侧。相邻两片前后错开一点，端面不重合。 */
     void bend(Mat m, double x, double y, double r, int q, double t, double z0, double z1, java.util.function.Consumer<Box> set) { double h = r * Math.tan(Math.PI / 16), e = scale * .001; for (int i = 1; i < 4; i++) { double d = i % 2 * e; Box b = box(m, x + r - t, y - h, z0 + d, x + r, y + h, z1 - d); set.accept(b); b.rot('z', 90 * q + 22.5 * i, x, y, 0); } }
 
@@ -77,7 +79,7 @@ public final class Mesh {
      * set 在转到位之前设置各面，此时 1 为外侧、0 为内侧；edges 为要立板的边，不写则为整圈。
      */
     void wall(Mat m, double[][] o, double in, double t, double y0, double y1, java.util.function.Consumer<Box> set, int... edges) {
-        double[][] p = inset(o, in); int n = p.length; for (int i = 0; i < n; i++) { int e = i; if (edges.length > 0 && Arrays.stream(edges).noneMatch(q -> q == e)) continue; double[] a = p[i], b = p[(i + 1) % n]; double dx = b[0] - a[0], dz = b[1] - a[1], h = Math.hypot(dx, dz) / 2, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; Box w = box(m, x - t, y0, z - h, x, y1, z + h); set.accept(w); w.rot('y', -22.5 * Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 22.5), x, 0, z); }
+        double[][] p = inset(o, in); int n = p.length; for (int i = 0; i < n; i++) { int e = i; if (edges.length > 0 && Arrays.stream(edges).noneMatch(q -> q == e)) continue; double[] a = p[i], b = p[(i + 1) % n]; double dx = b[0] - a[0], dz = b[1] - a[1], h = Math.hypot(dx, dz) / 2, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, d = i % 2 * scale * .001; Box w = box(m, x - t, y0 + d, z - h, x, y1 - d, z + h); set.accept(w); w.rot('y', -22.5 * Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 22.5), x, 0, z); }
     }
     /** 轮廓各边向内平移 in 后的顶点。 */
     static double[][] inset(double[][] o, double in) {

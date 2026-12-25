@@ -9,7 +9,7 @@ final class TrainModels {
     static final int[] LR = {1, -1};
     /** 大面积的漆面：颗粒比一般漆面更淡。 */
     static Mat satin(int c) { return p -> Mat.mul(Mat.rgb(c), 1 - Mat.hash(p.i, p.j, p.seed) * .018); }
-    static final Mat navy = Mat.paint(NAVY), cream = Mat.paint(CREAM), white = satin(CREAM), yellow = satin(YELLOW), brass = Mat.paint(BRASS), dark = Mat.paint(DARK), steel = Mat.paint(STEEL), teak = Mat.wood(TEAK, .5), deck = Mat.wood(0xa9763f, .16, 2), lamp = Mat.raw(0xfffffaec);
+    static final Mat navy = Mat.paint(NAVY), cream = Mat.paint(CREAM), white = satin(CREAM), yellow = satin(YELLOW), brass = Mat.paint(BRASS), red = Mat.paint(RED), dark = Mat.paint(DARK), steel = Mat.paint(STEEL), teak = Mat.wood(TEAK, .5), deck = Mat.wood(0xa9763f, .16, 2), lamp = Mat.raw(0xfffffaec);
     /** 车里窗台以下的护墙板，竖着拼。 */
     static final Mat panel = Mat.wood(0xc08d55, .16, 1);
     /** 顶棚：奶白窄板顺着长度方向拼，板与板之间一道浅缝。 */
@@ -50,14 +50,16 @@ final class TrainModels {
     static Mesh motor() { Mesh m = new Mesh("motor", MOTOR_PART.scale(), 0, MOTOR_PART.y(), 0); hull(m, true); m.lit = Mesh.INSIDE; bench(m, -3.72, 2.4); cab(m); return m; }
     static Mesh coach() { Mesh m = new Mesh("coach", COACH_PART.scale(), 0, COACH_PART.y(), 0); hull(m, false); m.lit = Mesh.INSIDE; bench(m, -3.72, 3.72); return m; }
 
+    /** 细柱上黄铜扶手的下端。 */
+    static final double GRAB = 1.84;
     /** 客车两端都接通道；动力车 +z 一端是车头。 */
     static void hull(Mesh m, boolean nose) {
         // 两端各一圈略微高起的包边，压住车顶与车底的边
         double a = -HALF + .06, b = BAYS * BAY / 2, lip = .025, over = lip + .012, foot = nose ? 4.07 : b; if (!nose) ring(m, 0, .06, a + lip, b - lip, 0, -1, 1); ring(m, -.003, .073, a, a + over, 0, 4, 0); ring(m, -.003, .073, nose ? b : b - over, nose ? b + over : b, 0, nose ? 4 : 5, 0);
         for (int s : LR) {
             int o = s > 0 ? 1 : 0; m.lit = Mesh.INSIDE;
-            // 车窗之间的细柱自地板立到窗上的横梁，柱脚一圈藏蓝
-            for (int i = 1; i < (nose ? BAYS + 1 : BAYS); i++) { double z = -b + i * BAY; m.box(cream, s * (UP - .12), FLOOR, z - .025, s * (UP - .07), 3.6, z + .025).only(0, 1, 4, 5); m.box(navy, s * (UP - .135), FLOOR, z - .04, s * (UP - .055), FLOOR + .05, z + .04).only(0, 1, 3, 4, 5); } m.box(cream, s * (UP - .13), 3.5, a, s * (UP - .07), 3.72, b).only(0, 1, 2); m.box(teak, s * 1.29, FLOOR - .06, -b, s * HINGE_X, FLOOR - .003, foot).only(o, 3);
+            // 车窗之间的细柱自地板立到窗上的横梁，柱脚一圈藏蓝，手扶的一段包黄铜，两头珊瑚红
+            for (int i = 1; i < (nose ? BAYS + 1 : BAYS); i++) { double z = -b + i * BAY; m.box(cream, s * (UP - .12), FLOOR, z - .025, s * (UP - .07), 3.6, z + .025).only(0, 1, 4, 5); m.box(navy, s * (UP - .135), FLOOR, z - .04, s * (UP - .055), FLOOR + .05, z + .04).only(0, 1, 3, 4, 5); if (i == BAYS) continue; m.box(brass, s * (UP - .127), GRAB, z - .032, s * (UP - .063), GRAB + .42, z + .032).only(0, 1, 4, 5); for (double y : new double[]{GRAB, GRAB + .39}) m.box(red, s * (UP - .135), y, z - .04, s * (UP - .055), y + .03, z + .04); } m.box(cream, s * (UP - .13), 3.5, a, s * (UP - .07), 3.72, b).only(0, 1, 2); m.box(teak, s * 1.29, FLOOR - .06, -b, s * HINGE_X, FLOOR - .003, foot).only(o, 3);
             // 车门两端的门框，外侧让出车窗与侧板的厚度
             for (int e : LR) { double z = e * (b - .001), y = e * (b - .05); int f = e > 0 ? 4 : 5; boolean open = nose && e > 0; int in = open ? 1 - o : o, g = open ? 5 : f; m.box(cream, s * (LOW - .13), HINGE_Y - .004, y, s * (HINGE_X - .003), BELT - .003, z).only(o, in, 3, f, g); m.box(cream, s * (UP - .134), BELT - .003, y, s * (UP - .053), 3.72, z).only(o, in, f, g); } m.lit = 0;
             // 车窗上方的侧墙与地板外沿
@@ -83,7 +85,7 @@ final class TrainModels {
         double z = e * (BAYS * BAY / 2), w = e * HALF; ring(m, .05, .06, Math.min(z, w), Math.max(z, w), 0, e > 0 ? 5 : 4, 0);
         m.box(Mat.clip(livery, p -> in(p.x, p.y, .08)), -LOW + .08, BOT + .08, w - e * .03, LOW - .08, TOP - .08, w - e * .004).only(e > 0 ? 5 : 4).density(32); m.lit = Mesh.INSIDE; m.box(Mat.clip(white, p -> in(p.x, p.y, .075) && p.y > FLOOR), -LOW + .07, BOT + .1, z - e * .03, LOW - .07, TOP - .07, z - e * .02).only(e > 0 ? 4 : 5);
         // 端墙里面：窗台以下是柚木护墙板与压条，上面挂一枚圆章
-        double r = .44, x = LOW - .13; int f = e > 0 ? 4 : 5; m.box(panel, -x, FLOOR, z - e * .036, x, BELT - .05, z - e * .03).only(f); m.box(teak, -x, BELT - .05, z - e * .06, x, BELT - .003, z - e * .03).only(f, 2, 3); m.box(badge, -r, 2.92 - r, z - e * .045, r, 2.92 + r, z - e * .03).only(e > 0 ? 4 : 5).density(128).ghost(); m.lit = 0;
+        double r = .44, x = LOW - .13; int f = e > 0 ? 4 : 5; m.box(panel, -x, FLOOR, z - e * .036, x, BELT - .05, z - e * .03).only(f); m.box(teak, -x, BELT - .05, z - e * .06, x, BELT - .003, z - e * .03).only(f, 2, 3); m.box(badge, -r, 2.92 - r, z - e * .045, r, 2.92 + r, z - e * .03).only(e > 0 ? 4 : 5).density(64 / r).ghost(); m.lit = 0;
         // 折棚
         for (int i = 0; i < 3; i++) { double q = .8 - i % 2 * .06, h = 3.38 - i % 2 * .06; m.box(dark, -q, 1.0 + i % 2 * .06, w + e * (.0 + i * .14), q, h, w + e * (.14 + i * .14)).face(Mat.flat(0x1b2030), e > 0 ? 5 : 4); }
     }
@@ -121,7 +123,16 @@ final class TrainModels {
         for (int s : LR) { double x = s * .3, y = BELT + .03, f = NOSE - BACK; m.box(navy, x - .05, BELT - .01, f, x + .05, y + .04, f + .05).only(0, 1, 3, 4, 5); m.box(navy, x - .014, y, f + .02, x + .014, y + 1.02, f + .045).only(0, 1, 3, 4, 5).rot('z', s * -22.5, x, y, 0); }
         // 保险杠，下面的挡板接着侧裙的波浪
         m.box(brass, -1.02, .54, 4.16, 1.02, .71, 4.46); for (int s : LR) { m.box(brass, s * 1.0, .54, 4.158, s * 1.1, .71, 4.40); m.box(brass, s * 1.09, .56, 4.156, s * 1.15, .69, 4.36); m.box(navy, s * .62, .57, 3.9, s * .82, .68, 4.17); } m.box(wave(0), -1.12, .13, 4.2, 1.12, .55, 4.32).density(32).only(0, 1, 2, 4, 5);
+        crest(m, TOP + .01, NOSE - BACK + .075);
     }
+    /** 车头站徽：一枚立着的救生圈，下半截贴着前檐，上半截由两根黄铜斜撑连到车顶。(y,z) 为圆心。圈身的红白取自图标，RING0、RING1 为红白带在图标上的内外半径。 */
+    private static void crest(Mesh m, double y, double z) {
+        double r = .48, in = r * .73, a = y + .36, b = z - .04; java.awt.image.BufferedImage im = Mat.icon("train"); java.util.function.Predicate<Mat.P> disc = p -> Math.hypot(p.X, p.Y - y) < r * .8;
+        Mat ring = p -> { double u = p.X / r, v = (p.Y - y) / r, q = Math.hypot(u, v), g = q * Math.cos(Math.IEEEremainder(Math.atan2(v, u), Math.PI / 8)), e = p.px * 2 / r, k = (p.f > 3 ? RING0 + (RING1 - RING0) * Math.max(0, Math.min(1, (q - .73) / .29)) : .87) / q / 2; return Mat.mul(0xff000000 | Mat.area(im, .5 + u * k, .5 - v * k, p.px / r / 2), p.f > 3 && (g > 1 - e || g < .73 + e) ? .86 : 1); };
+        m.hoop(ring, 0, y, in, r, z - .05, z + .05, 64 / r); m.box(Mat.clip(badge, disc), -r, y - r, z, r, y + r, z + .015).only(5).density(64 / r).ghost(); m.box(Mat.clip(navy, disc), -r, y - r, z - .015, r, y + r, z).only(4).density(64).ghost();
+        for (int s : LR) { m.box(brass, s * .2 - .02, a - .56, b - .02, s * .2 + .02, a, b + .02).rot('x', 45, 0, a, b); m.box(navy, s * .2 - .055, TOP - .01, b - (a - TOP) - .08, s * .2 + .055, TOP + .03, b - (a - TOP) + .08); }
+    }
+    private static final double RING0 = .745, RING1 = .97;
     /** 一盏圆灯：灯圈半径 a、灯面半径 b，灯面自左上的亮处渐变到边上。 */
     private static void lamp(Mesh m, double x, double a, double b, int hot, int rim, int glow) { double y = 1.13; m.disc(brass, 'z', x, y, NOSE - .06, a, .11, 0, 16); int n = m.boxes.size(); m.disc(p -> Mat.mix(hot, rim, Math.min(1, Math.hypot(p.X - x + b * .3, p.Y - y - b * .3) / b)), 'z', x, y, NOSE + .04, b, .03, glow, 16); for (Mesh.Box q : m.boxes.subList(n, m.boxes.size())) q.density(48); }
     /** 车头上面两角斜着朝外的几片：整体绕 z 轴转过 deg 度，每次转角各顾到左右两角的一片。 */
@@ -176,7 +187,7 @@ final class TrainModels {
     /** 车头的双人座与仪表台。 */
     static void cab(Mesh m) {
         double z = CAB_Z; m.box(cream, -1, FLOOR, z - .2, 1, 1.5, z + .16).only(0, 1, 4, 5); m.box(navy, -1.02, FLOOR, z - .22, 1.02, FLOOR + .06, z + .18).only(0, 1, 3, 4, 5); m.box(dark, -1.02, 1.5, z - .18, 1.02, 1.53, z + .16); for (int i = 0; i < 3; i++) { double a = z - .22 + i * .16; m.box(teak, -1.06, 1.53, a, 1.06, 1.58, a + .14); double y = 1.66 + i * .15; m.box(teak, -1.06, y, z - .345, 1.06, y + .13, z - .30); } for (int s : LR) m.box(navy, s * 1.0, 1.5, z - .36, s * 1.05, 2.13, z - .285);
-        m.box(cream, -.5, FLOOR, 3.86, .5, 1.72, 4.07).only(0, 1, 4); m.box(navy, -.54, 1.72, 3.82, .54, 1.78, 4.07); for (int s : LR) m.disc(lamp, 'y', s * .3, 1.785, 3.94, .05, .012, 15); m.box(steel, -.02, 1.78, 3.9, .02, 1.93, 3.94); m.disc(Mat.paint(RED), 'y', 0, 1.95, 3.92, .045, .035, 0);
+        m.box(cream, -.5, FLOOR, 3.86, .5, 1.72, 4.07).only(0, 1, 4); m.box(navy, -.54, 1.72, 3.82, .54, 1.78, 4.07); for (int s : LR) m.disc(lamp, 'y', s * .3, 1.785, 3.94, .05, .012, 15); m.box(steel, -.02, 1.78, 3.9, .02, 1.93, 3.94); m.disc(red, 'y', 0, 1.95, 3.92, .045, .035, 0);
     }
 
     // ---------- 侧板 ----------
@@ -192,7 +203,7 @@ final class TrainModels {
         Mesh m = new Mesh(both ? "train_sides" : "train_side", SIDES_PART.scale(), 0, SIDES_PART.y(), 0); double b = BAYS * BAY / 2; Mat out = p -> { double s = p.z + b; s -= Math.floor(s / BAY) * BAY + BAY / 2; return door(p, p.y - HINGE_Y, p.f == 1 ? -s : s); };
         for (int s : both ? LR : new int[]{1}) {
             windows(m, s, UP, WING_Y, false); m.box(out, s * HINGE_X, HINGE_Y, -b, s * BODY, HINGE_Y + FLAP, b).density(32).face(panel, s > 0 ? 0 : 1).face(cream, 3, 4, 5).face(navy, 2);
-            for (int i = 0; i < BAYS; i++) { double z = bay(i), g = z - s * GRIP; if (badged(i)) m.box(badge, s * BODY, BADGE_Y - BADGE, z - BADGE, s * (BODY + .012), BADGE_Y + BADGE, z + BADGE).only(s > 0 ? 1 : 0).density(128).ghost(); m.box(navy, s * (BODY + .012), GRIP_Y - .02, g - .11, s * (BODY + .034), GRIP_Y + .02, g + .11); for (int e : LR) m.box(navy, s * (BODY - .01), HINGE_Y - .01, z + e * .4 - .07, s * (BODY + .02), HINGE_Y + .075, z + e * .4 + .07); }
+            for (int i = 0; i < BAYS; i++) { double z = bay(i), g = z - s * GRIP; if (badged(i)) m.box(badge, s * BODY, BADGE_Y - BADGE, z - BADGE, s * (BODY + .012), BADGE_Y + BADGE, z + BADGE).only(s > 0 ? 1 : 0).density(64 / BADGE).ghost(); m.box(navy, s * (BODY + .012), GRIP_Y - .02, g - .11, s * (BODY + .034), GRIP_Y + .02, g + .11); for (int e : LR) m.box(navy, s * (BODY - .01), HINGE_Y - .01, z + e * .4 - .07, s * (BODY + .02), HINGE_Y + .075, z + e * .4 + .07); }
         } return m;
     }
     /** 掀起的整排车窗，原点在上沿的铰链处。 */
@@ -201,6 +212,6 @@ final class TrainModels {
     static Mesh gangplank(boolean badge) {
         Layout.Part part = badge ? PLANK_BADGE : PLANK_PART; Mesh m = new Mesh(part.model(), part.scale(), 0, 0, 0); double l = PLANK, w = BAY / 2, t = BODY - HINGE_X;
         // 立起来时 +x 朝上，圆章跟着横过来画，并随板长一起拉长
-        if (badge) { double k = l / FLAP, x = (BADGE_Y - HINGE_Y) * k, r = BADGE; m.box(p -> { double u = p.u, v = p.v; p.u = p.w * (1 - v / p.h); p.v = p.h * u / p.w; int c = TrainModels.badge.at(p); p.u = u; p.v = v; return c; }, x - r * k, -t - .012, -r, x + r * k, -t, r).only(2).density(128 / k).tall(k).ghost(); } m.box(p -> door(p, p.x / l * FLAP, -p.z), 0, -t, -w, l, 0, w).density(32).face(p -> p.x > l * .93 ? yellow.at(p) : Math.abs(p.z) > w - .05 ? white.at(p) : walk.at(p), 3).face(cream, 0, 1, 4, 5); double g = (GRIP_Y - HINGE_Y) / FLAP * l, q = l / FLAP; m.box(navy, g - .02 * q, -t - .034, -GRIP - .11, g + .02 * q, -t - .012, -GRIP + .11); for (int e : LR) m.box(navy, -.01 * q, -t - .02, e * .4 - .07, .075 * q, -t + .01, e * .4 + .07); return m;
+        if (badge) { double k = l / FLAP, x = (BADGE_Y - HINGE_Y) * k, r = BADGE; m.box(p -> { double u = p.u, v = p.v; p.u = p.w * (1 - v / p.h); p.v = p.h * u / p.w; int c = TrainModels.badge.at(p); p.u = u; p.v = v; return c; }, x - r * k, -t - .012, -r, x + r * k, -t, r).only(2).density(64 / r / k).tall(k).ghost(); } m.box(p -> door(p, p.x / l * FLAP, -p.z), 0, -t, -w, l, 0, w).density(32).face(p -> p.x > l * .93 ? yellow.at(p) : Math.abs(p.z) > w - .05 ? white.at(p) : walk.at(p), 3).face(cream, 0, 1, 4, 5); double g = (GRIP_Y - HINGE_Y) / FLAP * l, q = l / FLAP; m.box(navy, g - .02 * q, -t - .034, -GRIP - .11, g + .02 * q, -t - .012, -GRIP + .11); for (int e : LR) m.box(navy, -.01 * q, -t - .02, e * .4 - .07, .075 * q, -t + .01, e * .4 + .07); return m;
     }
 }

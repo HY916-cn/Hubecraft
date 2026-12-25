@@ -16,7 +16,7 @@ public final class PackBuilder {
     static final int MIN = 63, OLD = 64, MAX = 999;
 
     static List<Mesh> models() {
-        List<Mesh> l = new ArrayList<>(List.of(TrainModels.motor(), TrainModels.coach(), TrainModels.sides(true), TrainModels.sides(false), TrainModels.wing(), TrainModels.gangplank(false), TrainModels.gangplank(true), WheelModels.rim(), WheelModels.hub(), BalloonModels.basket(false), BalloonModels.basket(true), BalloonModels.gate(), BalloonModels.flame()));
+        List<Mesh> l = new ArrayList<>(List.of(TrainModels.motor(), TrainModels.coach(), TrainModels.sides(true), TrainModels.sides(false), TrainModels.wing(), TrainModels.gangplank(false), TrainModels.gangplank(true), WheelModels.rim(), WheelModels.hub(), WheelModels.crest(), BalloonModels.basket(false), BalloonModels.basket(true), BalloonModels.gate(), BalloonModels.flame()));
         for (String c : Layout.CABIN_COLORS) l.addAll(List.of(WheelModels.cabin(c, false), WheelModels.cabin(c, true), WheelModels.lid(c), WheelModels.door(c))); for (String c : new String[]{"crown", "cream", Layout.GORES[0], Layout.GORES[1]}) { l.add(BalloonModels.envelope(c)); if (!c.equals("crown")) l.add(BalloonModels.cone(c)); }
         return l;
     }

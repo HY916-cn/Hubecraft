@@ -35,7 +35,7 @@ public final class Layout {
     /** 第 i 格正中的 z，自车尾向车头数。 */
     public static double bay(int i) { return (i - (BAYS - 1) / 2.0) * BAY; }
     public static Seat[] seats(int car) { return car == 0 ? MOTOR : car == CARS - 1 ? TAIL : COACH; }
-    public static final Part MOTOR_PART = new Part("motor", 3.2f, 0, 1.2, 0, 4.9, -1.2, 3), COACH_PART = new Part("coach", 3.2f, 0, 1.2, 0, 4.6, -1.2, 3);
+    public static final Part MOTOR_PART = new Part("motor", 3.2f, 0, 1.2, 0, 4.9, -1.2, 3.5), COACH_PART = new Part("coach", 3.2f, 0, 1.2, 0, 4.6, -1.2, 3);
     public static Part car(int i) { return i == 0 || i == CARS - 1 ? MOTOR_PART : COACH_PART; }
     public static double twist(int i) { return i == CARS - 1 ? Math.PI : 0; }
 
@@ -72,6 +72,8 @@ public final class Layout {
     public static Pose door(Pose cabin, double open) { return new Pose(cabin.world(0, DOOR_Y, -DEEP), new Quaternionf(cabin.rot()).rotateX((float) open * DOOR)); }
     /** 三片相同的轮圈各错开 30 度叠成整轮，另加轮毂。 */
     public static final Part RIM_PART = new Part("wheel_rim", 13.2f, 0, 0, 0, 19.6, -19.4, 19.5), HUB_PART = new Part("wheel_hub", 2.8f, 0, 0, 0, 3.9, -3.1, 3.1);
+    /** 轮心圆盘：挂在支架顶端外侧，南北各一面，不随轮子转。CREST_Z 为支架外面到轮面的距离。 */
+    public static final double CREST_Z = 4.5; public static final Part CREST_PART = new Part("wheel_crest", 3.3f, 0, 0, 0, 5.1, -2, 2);
 
     // ---------- 热气球：原点在吊篮底面中心，篮门朝 +z ----------
     /** 吊篮半宽；篮内地板高度；篮沿高度。 */

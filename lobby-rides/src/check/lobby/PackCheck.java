@@ -43,7 +43,7 @@ final class PackCheck {
             }
             check(no.isEmpty(), names.size() + " 件物品、" + files.size() + " 个模型、" + boxes + " 个长方体都能由官方代码读取，坐标、转角与贴图在各版本允许的范围内" + (no.isEmpty() ? "" : "：" + no.subList(0, Math.min(8, no.size()))));
             check(panes > 0, "玻璃 " + panes + " 面，半透明像素只出现在玻璃上");
-            List<Layout.Part> parts = new ArrayList<>(List.of(Layout.MOTOR_PART, Layout.COACH_PART, Layout.SIDES_PART, Layout.SIDE_PART, Layout.WING_PART, Layout.PLANK_PART, Layout.PLANK_BADGE, Layout.RIM_PART, Layout.HUB_PART, Layout.BASKET_PART, Layout.BASKET_OPEN, Layout.GATE_PART, Layout.FLAME_PART));
+            List<Layout.Part> parts = new ArrayList<>(List.of(Layout.MOTOR_PART, Layout.COACH_PART, Layout.SIDES_PART, Layout.SIDE_PART, Layout.WING_PART, Layout.PLANK_PART, Layout.PLANK_BADGE, Layout.RIM_PART, Layout.HUB_PART, Layout.CREST_PART, Layout.BASKET_PART, Layout.BASKET_OPEN, Layout.GATE_PART, Layout.FLAME_PART));
             for (int i = 0; i < 12; i++) parts.addAll(List.of(Layout.cabinPart(i, false), Layout.cabinPart(i, true), Layout.lidPart(i), Layout.doorPart(i))); for (int b = 0; b < 2; b++) for (int i = 0; i < 4; i++) parts.addAll(List.of(Layout.gorePart(b, i), Layout.conePart(b, i)));
             Set<String> used = new TreeSet<>(); for (Layout.Part p : parts) used.add(p.model()); check(used.equals(names), "插件用到的模型与资源包里的物品一一对应");
         }

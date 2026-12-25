@@ -12,10 +12,10 @@ final class WheelRide extends Ride {
     /** 座舱地板高出台座多少格以内可以上车、可以下车。 */
     static final double BOARD = 1.05, ALIGHT = 1.35;
 
-    final Settings.Rotor set; final Wheel wheel; final Body[] rims = new Body[3]; final Body hub; final Carriage[] cabins = new Carriage[Wheel.CABINS]; final Body[] lids = new Body[Wheel.CABINS], doors = new Body[Wheel.CABINS];
+    final Settings.Rotor set; final Wheel wheel; final Body[] rims = new Body[3]; final Body hub, crest; final Carriage[] cabins = new Carriage[Wheel.CABINS]; final Body[] lids = new Body[Wheel.CABINS], doors = new Body[Wheel.CABINS];
 
     WheelRide(Park park) {
-        super(park); set = park.set.wheel(); wheel = set.wheel(); hub = new Body(stage, EASE, List.of(), new Body.Model(Layout.HUB_PART, 0));
+        super(park); set = park.set.wheel(); wheel = set.wheel(); hub = new Body(stage, EASE, List.of(), new Body.Model(Layout.HUB_PART, 0)); crest = new Body(stage, EASE, List.of(), new Body.Model(Layout.CREST_PART, 0));
         for (int k = 0; k < rims.length; k++) rims[k] = new Body(stage, EASE, k == 0 ? Plain.wheel() : List.of(), new Body.Model(Layout.RIM_PART, 0));
         for (int i = 0; i < cabins.length; i++) {
             cabins[i] = new Carriage(this, new Body(stage, EASE, Plain.cabin(Layout.cabinColor(i)), new Body.Model(Layout.cabinPart(i, false), 0)), Layout.CABIN);
@@ -24,7 +24,7 @@ final class WheelRide extends Ride {
     }
 
     @Override void tick(int now) {
-        if (now % STEP == 0 || cabins[0].pose == null) { for (int k = 0; k < rims.length; k++) rims[k].place(wheel.rim(now, k)); hub.place(wheel.rim(now, 0)); for (int i = 0; i < cabins.length; i++) { cabins[i].place(wheel.cabin(now, i)); door(now, i); } }
+        if (now % STEP == 0 || cabins[0].pose == null) { for (int k = 0; k < rims.length; k++) rims[k].place(wheel.rim(now, k)); hub.place(wheel.rim(now, 0)); crest.place(wheel.hub()); for (int i = 0; i < cabins.length; i++) { cabins[i].place(wheel.cabin(now, i)); door(now, i); } }
         if (now % 2 == 0) for (Carriage c : cabins) {
             if (now % 40 == 0 && lift(c) < ALIGHT) for (Rider r : c.riders) if (r != null) park.say(r.player, Park.press("")); // 转回台座时再提示一次
             if (lift(c) > BOARD) continue; for (Rider r : c.riders) if (r != null && r.leave) park.leave(r, exit(r));
@@ -50,6 +50,6 @@ final class WheelRide extends Ride {
     }
     @Override Spot safe(double x, double z) { return set.safe(); }
     @Override String later() { return "转到底后下车"; }
-    @Override void remove() { for (Body b : rims) b.remove(); hub.remove(); for (int i = 0; i < cabins.length; i++) { cabins[i].body.remove(); lids[i].remove(); doors[i].remove(); } }
+    @Override void remove() { for (Body b : rims) b.remove(); hub.remove(); crest.remove(); for (int i = 0; i < cabins.length; i++) { cabins[i].body.remove(); lids[i].remove(); doors[i].remove(); } }
     @Override String status() { return "摩天轮：转动中 " + Arrays.stream(cabins).flatMap(c -> Arrays.stream(c.riders)).filter(Objects::nonNull).count() + " 人"; }
 }

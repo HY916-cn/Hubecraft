@@ -73,7 +73,7 @@ final class BalloonModels {
         m.box(teak, -.42, .12, BASKET, .42, .17, BASKET + .26); for (int s : LR) m.box(tube, s * .34 - .02, .04, BASKET - .02, s * .34 + .02, .12, BASKET + .22);
         // 四角的沙袋与提绳，没有门的三面各挂一枚圆章
         for (int s : LR) for (int e : LR) { double c = BASKET - CUT / 2 + .07, r = 45 * (s * e > 0 ? 1 : -1); m.box(cream, s * c - .13, .52, e * c - .085, s * c + .13, .86, e * c + .085).rot('y', r, s * c, 0, e * c); m.box(dye, s * c - .1, .86, e * c - .06, s * c + .1, .9, e * c + .06).rot('y', r, s * c, 0, e * c); m.box(rope, s * c - .015, .9, e * c - .015, s * c + .015, top - .14, e * c + .015).rot('y', r, s * c, 0, e * c); }
-        double y0 = .72, r0 = .4, b0 = BASKET + .03; for (int s : LR) { m.disc(brown, 'x', s * BASKET, y0, 0, r0 + .03, .03, 0, 16); m.box(badge, s * b0, y0 - r0, -r0, s * (b0 + .012), y0 + r0, r0).only(s > 0 ? 1 : 0).density(128).ghost(); } m.disc(brown, 'z', 0, y0, -BASKET, r0 + .03, .03, 0, 16); m.box(badge, -r0, y0 - r0, -b0 - .012, r0, y0 + r0, -b0).only(4).density(128).ghost();
+        double y0 = .72, r0 = .4, b0 = BASKET + .03; for (int s : LR) { m.disc(brown, 'x', s * BASKET, y0, 0, r0 + .03, .03, 0, 16); m.box(badge, s * b0, y0 - r0, -r0, s * (b0 + .012), y0 + r0, r0).only(s > 0 ? 1 : 0).density(64 / r0).ghost(); } m.disc(brown, 'z', 0, y0, -BASKET, r0 + .03, .03, 0, 16); m.box(badge, -r0, y0 - r0, -b0 - .012, r0, y0 + r0, -b0).only(4).density(64 / r0).ghost();
         // 篮内：地板、气瓶、四面朝外的长凳与靠背
         m.lit = LANTERN; m.box(Mat.clip(deck, p -> Math.abs(p.x) + Math.abs(p.z) < 2 * BASKET - CUT - .08), .06 - BASKET, f - .04, .06 - BASKET, BASKET - .06, f, BASKET - .06).only(3).ghost();
         for (int s : LR) for (int e : LR) { m.disc(p -> (p.Y > 1.2 && p.Y < 1.33 ? dye : cream).at(p), 'y', s * .3, 1.0, e * .3, .27, .5, 0, 16); m.disc(tube, 'y', s * .3, 1.54, e * .3, .13, .05, 0); m.disc(Mat.paint(AMBER), 'y', s * .3, 1.62, e * .3, .08, .02, 0); }
@@ -84,7 +84,7 @@ final class BalloonModels {
         for (int s : LR) {
             double x = s * .3; m.disc(dye, 'y', x, 3.5, 0, .2, .16, 0, 16); m.disc(cream, 'y', x, 3.68, 0, .23, .03, 0, 16); for (int i = 0; i < 4; i++) m.disc(Mat.paint(i % 2 == 0 ? 0xc98f52 : 0xa86f3a), 'y', x, 3.75 + i * .075, 0, .24 - i % 2 * .02, .036, 0, 16); m.disc(steel, 'y', x, 4.06, 0, .27, .03, 0, 16); m.disc(Mat.raw(0xffffb347), 'y', x, 4.095, 0, .15, .02, 15); m.disc(tube, 'y', x, 3.3, 0, .05, .06, 0); m.box(Mat.paint(AMBER), x - .1, 3.2, -.025, x + .1, 3.25, .025);
             // 软管沿立柱下到气瓶
-            m.box(hose, s * p - s * .1 - .02, top, p - .12, s * p - s * .1 + .02, y1, p - .08); m.box(hose, s * p - s * .1 - .02, y1 - .06, 0, s * p - s * .1 + .02, y1 - .02, p - .08); m.box(hose, s * .3, y1 - .06, -.02, s * p - s * .08, y1 - .02, .02);
+            m.box(hose, s * p - s * .1 - .02, top, p - .12, s * p - s * .1 + .02, y1, p - .08); m.box(hose, s * p - s * .1 - .02, y1 - .07, 0, s * p - s * .1 + .02, y1 - .03, p - .08); m.box(hose, s * .3, y1 - .07, -.02, s * p - s * .08, y1 - .03, .02);
         }
         // 吊索自方框张开，接到球囊外侧
         for (int s : LR) { line(m, rope, tube, 'z', s * p, y1 + .04, 0, s, 4.66); line(m, rope, tube, 'x', 0, y1 + .04, s * p, s, 4.66); for (int e : LR) { line(m, rope, tube, 'z', s * p, y1 + .04, e * p, s, 5.26); line(m, rope, tube, 'x', s * p, y1 + .04, e * p, e, 5.26); } }

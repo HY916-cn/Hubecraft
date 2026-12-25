@@ -98,11 +98,11 @@ final class Bake {
     static String arr(double[] v) { StringBuilder s = new StringBuilder("["); for (int i = 0; i < v.length; i++) { if (i > 0) s.append(','); s.append(num(v[i])); } return s.append(']').toString(); }
     static String num(double v) { String s = String.format(Locale.ROOT, "%.4f", v); s = s.contains(".") ? s.replaceAll("0+$", "").replaceAll("\\.$", "") : s; return s.equals("-0") ? "0" : s; }
 
-    /** 查找同向共面又相互重叠的可见面，这样的面在游戏里会闪烁。 */
+    /** 查找同向共面又相互重叠的可见面，这样的面在游戏里会闪烁。在两个面里较小的一个上取样，窄条也不会漏过。 */
     List<String> flicker() {
         List<String> o = new ArrayList<>();
         for (int i = 0; i < faces.size(); i++) for (int j = i + 1; j < faces.size(); j++) {
-            Face p = faces.get(i), q = faces.get(j); if (p.box == q.box || p.box.part != null && p.box.part == q.box.part) continue; double[] n = p.box.turnDir(normal(p.f), 1), k = q.box.turnDir(normal(q.f), 1); if (n[0] * k[0] + n[1] * k[1] + n[2] * k[2] < .9999) continue; double[] a = p.box.turn(point(p.box, p.f, p.fw / 2, p.fh / 2), 1), b = q.box.turn(point(q.box, q.f, q.fw / 2, q.fh / 2), 1); double d = (a[0] - b[0]) * n[0] + (a[1] - b[1]) * n[1] + (a[2] - b[2]) * n[2]; if (Math.abs(d) > .0025 * m.scale / 3) continue;
+            Face p = faces.get(i), q = faces.get(j); if (p.fw * p.fh > q.fw * q.fh) { Face c = p; p = q; q = c; } if (p.box == q.box || p.box.part != null && p.box.part == q.box.part) continue; double[] n = p.box.turnDir(normal(p.f), 1), k = q.box.turnDir(normal(q.f), 1); if (n[0] * k[0] + n[1] * k[1] + n[2] * k[2] < .9999) continue; double[] a = p.box.turn(point(p.box, p.f, p.fw / 2, p.fh / 2), 1), b = q.box.turn(point(q.box, q.f, q.fw / 2, q.fh / 2), 1); double d = (a[0] - b[0]) * n[0] + (a[1] - b[1]) * n[1] + (a[2] - b[2]) * n[2]; if (Math.abs(d) > .0025 * m.scale / 3) continue;
             int in = 0; for (int u = 0; u < 12; u++) for (int v = 0; v < 12; v++) { double[] c = q.box.turn(p.box.turn(point(p.box, p.f, (u + .5) / 12 * p.fw, (v + .5) / 12 * p.fh), 1), -1); boolean ok = true; for (int x = 0; x < 3; x++) if (x != q.f / 2 && (c[x] <= q.box.a[x] + 1e-4 || c[x] >= q.box.b[x] - 1e-4)) ok = false; if (ok) in++; }
             double area = in / 144.0 * p.fw * p.fh; if (area > .004 * m.scale) o.add(String.format(Locale.ROOT, "%s 面 %d/%d 重叠 %.3f 格² 于 (%.2f,%.2f,%.2f)", m.name, p.f, q.f, area, a[0], a[1], a[2]));
         }

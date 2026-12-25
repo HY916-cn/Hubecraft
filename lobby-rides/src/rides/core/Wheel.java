@@ -19,6 +19,9 @@ public final class Wheel {
     /** 从南侧看顺时针转动。k 为叠放的轮圈序号，相邻两片错开 30 度。 */
     public Pose rim(double t, int k) { return new Pose(new Vector3d(x, y, z), new Quaternionf().rotationZ((float) -(angle(t) + Math.PI * k / 6))); }
 
+    /** 轮心，不随轮子转。 */
+    public Pose hub() { return new Pose(new Vector3d(x, y, z), new Quaternionf()); }
+
     /** 第 i 个座舱的中心。 */
     public Pose cabin(double t, int i) {
         double a = angle(t) + 2 * Math.PI * i / CABINS;
