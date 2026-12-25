@@ -16,7 +16,7 @@ final class Sim implements Stage {
 
     /** 展示实体、座位或可右键范围。 */
     final class Thing implements InvocationHandler {
-        final String look; final Entity proxy = (Entity) Proxy.newProxyInstance(Sim.class.getClassLoader(), new Class<?>[]{Entity.class}, this); final UUID id = UUID.randomUUID(); Vector3d at; Transformation shape; Man rider;
+        String look; final Entity proxy = (Entity) Proxy.newProxyInstance(Sim.class.getClassLoader(), new Class<?>[]{Entity.class}, this); final UUID id = UUID.randomUUID(); Vector3d at; Transformation shape; Man rider;
         Thing(String look, Vector3d at, Transformation shape) { this.look = look; this.at = new Vector3d(at); this.shape = shape; live.add(this); peak = Math.max(peak, live.size()); }
         void drop() { live.remove(this); if (rider != null) { Man m = rider; rider = null; m.seat = null; if (m.park != null) m.park.lost(m.proxy); } }
         @Override public Object invoke(Object p, Method m, Object[] a) {
@@ -62,6 +62,7 @@ final class Sim implements Stage {
     @Override public Entity touch(Vector3d at, double w, double h) { return new Thing("右键范围", at, null).proxy; }
     @Override public void move(Entity e, Vector3d at) { Thing t = thing(e); if (t.at.distance(at) > 1e-6) moves++; t.at = new Vector3d(at); if (t.rider != null) t.rider.follow(); }
     @Override public void morph(Entity e, Transformation t) { morphs++; thing(e).shape = t; }
+    @Override public void look(Entity e, String model) { thing(e).look = "model:" + model; }
     @Override public void send(Player p, Settings.Spot to) { Man m = man(p); if (m.seat != null) throw new IllegalStateException(m.name + " 还骑在座位上就被传送"); m.put(to); m.sent++; }
     @Override public void mark(Player p, boolean on) { man(p).marked = on; }
     @Override public void sound(Vector3d at, String key, double v, double pitch) { sounds.merge(key, 1, Integer::sum); }

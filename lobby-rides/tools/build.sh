@@ -16,7 +16,7 @@ javac -d "$T/anncls" "$A"/*.java
 echo "[1/3] 编译"
 javac -Xlint:unchecked,deprecation,rawtypes -encoding UTF-8 --release 25 -d "$T/cls" -cp "$CP$T/anncls" "$P"/src/rides/*/*.java
 echo "[2/3] 生成资源包与行驶线"
-(cd "$T" && java -Djava.awt.headless=true -cp "$T/cls:$CP" rides.pack.PackBuilder "$P/../lobby-map/docs/环岛轨道中心线.csv" "$T/pack" "$T/jar/route.csv")
+(cd "$T" && java -Djava.awt.headless=true -cp "$T/cls:$P/src:$CP" rides.pack.PackBuilder "$P/../lobby-map/docs/环岛轨道中心线.csv" "$T/pack" "$T/jar/route.csv")
 echo "[3/3] 打包"
 cp "$P"/src/resources/* "$T/jar/"; mkdir -p "$T/jar/rides" "$P/output"; cp -R "$T/cls/rides/core" "$T/cls/rides/plugin" "$T/jar/rides/"
 pack() { (cd "$1" && find . -type f | sed 's|^\./||' | LC_ALL=C sort > "$T/list" && jar --create --file "$2" --date="$DATE" "${@:3}" "@$T/list"); }

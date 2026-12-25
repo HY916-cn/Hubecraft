@@ -12,7 +12,7 @@ final class Bake {
 
     Bake(Mesh m) {
         this.m = m; List<Mesh.Box> solid = m.boxes.stream().filter(b -> !b.ghost).toList(); double[][] dirs = dirs(40);
-        for (Mesh.Box b : m.boxes) for (int f = 0; f < 6; f++) { if (b.mat[f] == null) continue; Face q = new Face(); q.box = b; q.f = f; double[] d = {b.b[0] - b.a[0], b.b[1] - b.a[1], b.b[2] - b.a[2]}; q.fw = f < 2 ? d[2] : d[0]; q.fh = f == 2 || f == 3 ? d[2] : d[1]; q.w = Math.max(1, (int) Math.round(q.fw * b.density)); q.h = Math.max(1, (int) Math.round(q.fh * b.density)); if (q.fw < 1e-6 || q.fh < 1e-6) continue; q.seed = q.w * 977 + q.h; faces.add(q); }
+        for (Mesh.Box b : m.boxes) for (int f = 0; f < 6; f++) { if (b.mat[f] == null) continue; Face q = new Face(); q.box = b; q.f = f; double[] d = {b.b[0] - b.a[0], b.b[1] - b.a[1], b.b[2] - b.a[2]}; q.fw = f < 2 ? d[2] : d[0]; q.fh = f == 2 || f == 3 ? d[2] : d[1]; q.w = Math.max(1, (int) Math.round(q.fw * b.density)); q.h = Math.max(1, (int) Math.round(q.fh * b.density * b.tall)); if (q.fw < 1e-6 || q.fh < 1e-6) continue; q.seed = q.w * 977 + q.h; faces.add(q); }
         faces.parallelStream().forEach(q -> paint(q, solid, dirs)); faces.removeIf(q -> q.px == null); pack();
     }
 
@@ -36,7 +36,7 @@ final class Bake {
         }
         // 像素中心都被压住的面，可能还露着一道比像素更窄的边
         if (!seen && !b.ghost) { double best = 0; int nu = (int) Math.ceil(q.fw / .01), nv = (int) Math.ceil(q.fh / .01); for (int j = 0; j <= nv && best <= SEEN; j++) for (int i = 0; i <= nu && best <= SEEN; i++) { double[] g = b.turn(point(b, q.f, EDGE + (q.fw - 2 * EDGE) * i / nu, EDGE + (q.fh - 2 * EDGE) * j / nv), 1); best = open(solid, dirs, bx, t, n, g[0] + n[0] * .004, g[1] + n[1] * .004, g[2] + n[2] * .004); } if (best > SEEN) { seen = true; Arrays.fill(shade, best); } }
-        spread(shade, q.w, q.h); if (b.glow < 15) for (int k = 0; k < px.length; k++) if (px[k] >>> 24 > 200) px[k] = Mat.mul(px[k], 1 - m.depth * Math.pow(1 - shade[k], 1.35));
+        spread(shade, q.w, q.h); if (b.glow < 15) for (int k = 0; k < px.length; k++) if (px[k] >>> 24 > 200) px[k] = Mat.mul(px[k], b.tone - m.depth * Math.pow(1 - shade[k], 1.35));
         if (seen || b.ghost) q.px = px;
     }
     /** 判为看得见的最低开阔程度；查找窄边时离面的边沿多远。 */
@@ -85,7 +85,7 @@ final class Bake {
     /** 物品展示实体会先把模型绕 y 轴转 180 度，这里预先抵消，因此 x、z 取反。 */
     static final String[] FACE = {"east", "west", "down", "up", "south", "north"};
     String json(String texture) {
-        double k = 16 / m.scale; StringBuilder s = new StringBuilder("{\n\"textures\":{\"0\":\"" + texture + "\",\"particle\":\"" + texture + "\"},\n\"elements\":[\n"); Map<Mesh.Box, List<Face>> by = new LinkedHashMap<>(); for (Mesh.Box b : m.boxes) by.put(b, new ArrayList<>()); for (Face q : faces) by.get(q.box).add(q); boolean first = true;
+        double k = 16 / m.scale; StringBuilder s = new StringBuilder("{\n" + (m.spin == 0 ? "" : "\"display\":{\"fixed\":{\"rotation\":" + arr(m.about == 'y' ? new double[]{0, m.spin, 0} : new double[]{0, 0, -m.spin}) + "}},\n") + "\"textures\":{\"0\":\"" + texture + "\",\"particle\":\"" + texture + "\"},\n\"elements\":[\n"); Map<Mesh.Box, List<Face>> by = new LinkedHashMap<>(); for (Mesh.Box b : m.boxes) by.put(b, new ArrayList<>()); for (Face q : faces) by.get(q.box).add(q); boolean first = true;
         for (var e : by.entrySet()) {
             Mesh.Box b = e.getKey(); if (e.getValue().isEmpty()) continue; if (!first) s.append(",\n"); first = false; double[] f = {8 - (b.b[0] - m.ox) * k, 8 + (b.a[1] - m.oy) * k, 8 - (b.b[2] - m.oz) * k}, t = {8 - (b.a[0] - m.ox) * k, 8 + (b.b[1] - m.oy) * k, 8 - (b.a[2] - m.oz) * k};
             for (int i = 0; i < 3; i++) if (f[i] < -16 || t[i] > 32) throw new IllegalStateException(m.name + " 超出模型范围：" + Arrays.toString(f) + Arrays.toString(t));

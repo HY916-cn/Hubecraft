@@ -24,6 +24,8 @@ interface Stage extends Ground {
     Entity touch(Vector3d at, double width, double height);
     void move(Entity e, Vector3d at);
     void morph(Entity e, Transformation t);
+    /** 展示实体换成另一个模型。 */
+    void look(Entity e, String model);
 
     void send(Player p, Settings.Spot to);
     /** 记下玩家是否在乘坐：乘坐期间不与其他玩家互相推挤；服务器中断后再登录时据此送回地面。 */

@@ -46,7 +46,7 @@ public final class RideGrid implements Ground {
     }
 
     /** 模型表面的取样点，坐标以实体位置为原点、未随载具转动，间隔约 step 格。 */
-    public static List<Vector3f> hull(String model, float scale, double step) {
+    public static List<Vector3f> hull(String model, Vector3f scale, double step) {
         Matrix4f m = new Matrix4f().scale(scale).rotateY((float) Math.PI).translate(-.5f, -.5f, -.5f); Map<Long, Vector3f> o = new LinkedHashMap<>();
         for (RideView.Face f : RideView.model(model)) {
             Vector3f[] v = new Vector3f[4]; for (int i = 0; i < 4; i++) v[i] = m.transformPosition(new Vector3f(f.v()[i])); int a = (int) Math.ceil(v[0].distance(v[3]) / step), b = (int) Math.ceil(v[0].distance(v[1]) / step);

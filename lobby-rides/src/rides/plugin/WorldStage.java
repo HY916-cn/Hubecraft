@@ -73,11 +73,13 @@ final class WorldStage implements Stage {
     }
     @Override public Entity display(String look, Vector3d at, Transformation t, int steps, double width, double height) {
         boolean model = look.startsWith("model:"); String name = look.substring(6); Consumer<Display> f = d -> { d.setTransformation(t); d.setTeleportDuration(steps); d.setInterpolationDuration(steps); d.setViewRange(VIEW); d.setDisplayWidth((float) width); d.setDisplayHeight((float) height); }; Entity e;
-        if (model) { ItemStack i = ItemStack.of(Material.PAPER); i.editMeta(m -> m.setItemModel(new NamespacedKey("hubecraft", name))); e = spawn(ItemDisplay.class, at, d -> { f.accept(d); d.setItemStack(i); }); }
+        if (model) e = spawn(ItemDisplay.class, at, d -> { f.accept(d); d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED); d.setItemStack(item(name)); });
         else { BlockData b = plugin.getServer().createBlockData(name); e = spawn(BlockDisplay.class, at, d -> { f.accept(d); d.setBlock(b); d.setVisibleByDefault(false); }); }
         List<Entity> l = model ? models : blocks; if (l.size() > 64) l.removeIf(o -> !o.isValid()); l.add(e);
         for (Player p : players()) if (bare.contains(p.getUniqueId())) { if (model) p.hideEntity(plugin, e); else p.showEntity(plugin, e); } return e;
     }
+    private static ItemStack item(String model) { ItemStack i = ItemStack.of(Material.PAPER); i.editMeta(m -> m.setItemModel(new NamespacedKey("hubecraft", model))); return i; }
+    @Override public void look(Entity e, String model) { ((ItemDisplay) e).setItemStack(item(model)); }
     @Override public Entity chair(Vector3d at, int steps) { return spawn(ItemDisplay.class, at, d -> d.setTeleportDuration(steps)); }
     @Override public Entity touch(Vector3d at, double width, double height) { return spawn(Interaction.class, at, d -> { d.setInteractionWidth((float) width); d.setInteractionHeight((float) height); d.setResponsive(true); }); }
     @Override public void move(Entity e, Vector3d at) {
