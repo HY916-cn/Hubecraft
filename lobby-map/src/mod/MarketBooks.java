@@ -28,7 +28,7 @@ final class MarketBooks {
             Txt.books(p, s * 3, 2, 0, "south"); p.set(s * 4, 2, 0, "lectern[facing=south,has_book=true]"); p.nbt(s * 4, 2, 0, "{id:\"minecraft:lectern\",Book:{id:\"minecraft:book\",count:1},Page:0}"); p.set(s * 3, 3, 0, "candle[candles=3,lit=true]"); }
         // 门洞、门楣与贯通两侧凸窗的檐口
         p.clear(-1, 1, 0, 1, 3, 0); p.fill(-1, 4, 0, 1, 5, 0, V + "_planks"); p.fill(-1, 5, 1, 1, 5, 1, V + "_stairs[facing=north]"); MarketKit.openDoors(p, -1, 1, 1, 0, V); p.fill(-1, 0, 0, 1, 0, 0, "polished_andesite");
-        Board.plate(p, -1, 1, 1, 1, 4, "south", "书店");
+        Board.at(p.g, 94, 80, 24, "west", "招牌", "书店", 9, 2);
         // 上层拱窗
         p.fill(-2, 8, 1, 2, 8, 1, "air"); p.fill(-1, 7, 0, 1, 10, 0, "glass_pane"); p.set(0, 11, 0, "glass_pane"); for (int y = 6; y <= 10; y++) for (int x : new int[]{-2, 2}) p.set(x, y, 0, T); p.fill(-1, 6, 0, 1, 6, 0, T); p.set(-1, 11, 0, T); p.set(1, 11, 0, T); p.set(0, 12, 0, T); for (int x : new int[]{-4, 4}) { p.set(x, 7, 0, "glass_pane"); p.set(x, 8, 0, T); Kit.sill(p, x, 7, 0, 1, "spruce", 3); }
     }

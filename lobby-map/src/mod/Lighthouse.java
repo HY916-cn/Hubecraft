@@ -18,7 +18,7 @@ public final class Lighthouse {
     static double way(int x, int z) { double v = Math.hypot(x - CX, z - CZ) - 8.4; for (double[] s : WAY) v = Math.min(v, SeaWheel.seg(x, z, s[0], s[1], s[2], s[3]) - s[4]); return v; }
     static void paths(G g) {
         for (int x = 194; x <= 226; x++) for (int z = 164; z <= 194; z++) { if ((g.occ(x, z) & G.ROAD) != 0 || g.hi(x, z) < Y - 3) continue; double v = way(x, z), d = Math.hypot(x - CX, z - CZ); if (v > 0 && !(x >= 215 && z <= 172 && x <= 225)) continue; SeaKit.ground(g, x, z, Y, v > 0 ? "grass_block" : v > -.9 || d > 6.2 && d < 7 ? "polished_andesite" : PAVE, "smooth_sandstone_slab", "stone"); if (v <= 0) g.mark(x, z, G.BUILD); }
-        Pen w = SeaKit.world(g); for (int[] q : new int[][]{{202, 187}, {221, 186}, {225, 173}, {203, 178}}) { w.set(q[0], Y, q[1], "smooth_sandstone"); SeaPier.lamp(w, q[0], Y + 1, q[1], true); w.mark(q[0], q[1], G.BUILD); }
+        Pen w = SeaKit.world(g); for (int[] q : new int[][]{{200, 188}, {221, 186}, {225, 173}, {203, 178}}) { w.set(q[0], Y, q[1], "smooth_sandstone"); SeaPier.lamp(w, q[0], Y + 1, q[1], true); w.mark(q[0], q[1], G.BUILD); }
     }
 
     // ---------- 塔身 ----------
@@ -43,10 +43,10 @@ public final class Lighthouse {
         w.fill(0, y + 1, 0, 0, y + 3, 0, "stripped_pale_oak_wood"); w.clear(-1, y + 1, -4, 1, y + 3, -3); Kit.dome(w, 0, y + 8, 0, 4.1, 3.6, CU, null, 8, 0); w.tube(0, y + 8, y + 8, 0, 0, 3.4, CU); w.set(0, y + 12, 0, CU); w.fill(0, y + 13, 0, 0, y + 14, 0, "waxed_oxidized_lightning_rod");
         w.set(-2, y + 3, 0, "lantern[hanging=true]"); w.set(2, y + 3, -1, "lantern[hanging=true]");
     }
-    /** 塔门：三格宽高的门洞，上方一整面白石门楣挂地名牌，两侧壁灯。 */
+    /** 塔门：三格宽高的门洞，上方一整面白石门楣挂灯塔圆章，两侧壁灯。 */
     static void door(Pen w) {
         w.clear(-1, Y + 1, -6, 1, Y + 3, -5); for (int s : new int[]{-1, 1}) { w.fill(s * 2, Y + 1, -6, s * 2, Y + 3, -6, "quartz_pillar"); w.set(s * 2, Y + 4, -7, RAIL); w.set(s * 2, Y + 3, -7, "lantern[hanging=true]"); } w.fill(-2, Y + 4, -6, 2, Y + 6, -6, Q); w.fill(-1, Y, -7, 1, Y, -5, "polished_andesite");
-        Board.gate(w, -1, -7, 1, -7, Y + 5, "north", "灯塔");
+        Board.at(w.g, 214, 84, 173, "north", "圆章", "灯塔", 3, 3);
     }
 
     /** 守塔小屋：门扇紧闭，两扇亮灯的大窗里是海图桌、书架与床铺。 */

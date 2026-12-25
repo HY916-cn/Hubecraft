@@ -83,7 +83,7 @@ public final class Hotel {
     // ---------- 北侧入口 ----------
     static void porch(Pen p) {
         for (int x : new int[]{-6, -2, 2, 6}) { p.set(x, 1, -15, "chiseled_quartz_block"); p.fill(x, 2, -15, x, 4, -15, "quartz_pillar"); } p.fill(-6, 5, -15, 6, 5, -15, Q); for (int x : new int[]{-6, 6}) p.fill(x, 5, -14, x, 5, -13, Q); for (int c = -4; c <= 4; c += 4) for (int s : new int[]{-1, 1}) p.set(c + s, 4, -15, Q + "_stairs[facing=" + (s < 0 ? "west" : "east") + ",half=top]"); p.fill(-5, 5, -14, 5, 5, -13, "stripped_pale_oak_wood[axis=x]"); Kit.lowHip(p, -6, -15, 6, -13, 6, Kit.TEAL, 1); p.fill(-7, 6, -12, 7, 6, -12, Q); for (int x : new int[]{-4, 0, 4}) p.set(x, 4, -14, "lantern[hanging=true]");
-        p.fill(-3, 5, -16, 3, 6, -16, Q); Board.gate(p, -2, -17, 2, -17, 5, "north", "海湾酒店"); // 雨棚檐口正中的白石门楣与地名牌
+        p.fill(-3, 5, -16, 3, 6, -16, Q); Board.at(p.g, -149, 74, 117, "north", "招牌", "海湾酒店", 7, 2); // 雨棚檐口正中的白石门楣与地名牌
     }
     static void yard(G g, Pen p) {
         for (int s : new int[]{-1, 1}) { for (int x = 9; x <= 21; x++) { p.set(s * x, 0, -13, "grass_block"); if (x % 4 != 0) p.set(s * x, 1, -13, SeaBeach.HEDGE.at(p.wx(s * x, -13), Y + 1, p.wz(s * x, -13))); else p.set(s * x, 1, -13, "allium"); } Kit.plant(p, s * 8, 1, -13, 1); for (int x : new int[]{9, 19}) if ((g.occ(p.wx(s * x, -15), p.wz(s * x, -15)) & G.ROAD) == 0) SeaPier.lamp(p, s * x, 1, -15, true); }

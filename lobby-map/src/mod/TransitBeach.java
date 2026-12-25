@@ -10,7 +10,7 @@ final class TransitBeach {
     static Line l; static Deck d;
 
     static void build(Terrain t) {
-        l = new Line(t, -124.7, 98.9, 1); d = new Deck(Y); openSide(l, -14.4, 12.6, Y); deck(); piles(); awning(); tower(); stairs(); furnish(); d.rail(RAIL, Q, 5); for (int i = 0; i < 3; i++) g.set(-138 + i, Y + 1, 96 + i, RAIL); // 西段斜边的栏杆连成一线
+        l = new Line(t, -124.7, 98.9, 1); d = new Deck(Y); openSide(l, -14.4, 12.6, Y); deck(); piles(); awning(); tower(); stairs(); furnish(); d.rail(RAIL, Q, 5); g.set(TX - 2, Y + 1, TZ + 1, "pale_oak_trapdoor[facing=east,open=true]"); for (int i = 0; i < 3; i++) g.set(-138 + i, Y + 1, 96 + i, RAIL); // 西段斜边的栏杆连成一线
         for (int x = -117; x <= -116; x++) { g.set(x, 76, 108, "stone_bricks"); g.set(x, 77, 108, "stone_brick_wall"); } // 高架女儿墙接到站台端部
         l.meta(5, 7, Y + 1, "站台在行进方向右侧，台面 y=77，长 25 格，轨面自西北向东南由 76.5 降至 75.5");
     }
@@ -44,7 +44,7 @@ final class TransitBeach {
         p.fill(-3, 5, -3, 3, 5, 3, "birch_slab[type=top]"); p.fill(-2, 5, -2, 2, 5, 2, "birch_planks"); p.ring(-3, 6, -3, 3, 3, RAIL); p.walls(-2, 6, -2, 2, 10, 2, "white_concrete"); p.fill(-2, 11, -2, 2, 11, 2, Q); p.stairRing(-3, 11, -3, 3, 3, "smooth_quartz", "top");
         for (int f = 0; f < 4; f++) { Pen q = p.turn(f); if (f % 2 == 0) clock(q, 0, 9, 2); else for (int c = -1; c <= 1; c += 2) { q.set(c, 7, 2, "glass_pane"); q.set(c, 7, 1, "ochre_froglight"); } }
         Pen n = p.turn(2); n.fill(-3, 5, 3, 3, 6, 3, "air"); sign(n, 0, 5, 3, 5); // 北面朝轨道
-        p.set(0, Kit.hip(p, -2, -2, 2, 2, 12, Kit.TEAL, 1, 9) + 1, 0, ROD); p.set(0, 4, 0, LAMP + "[hanging=true]"); p.fill(-1, 1, 2, 1, 1, 2, "birch_stairs[facing=south]"); // 塔下长椅
+        p.set(0, Kit.hip(p, -2, -2, 2, 2, 12, Kit.TEAL, 1, 9) + 1, 0, ROD); p.set(0, 5, 0, "ochre_froglight"); p.fill(-1, 1, 2, 1, 4, 2, "white_concrete"); Board.at(g, TX + 2, Y + 1, TZ + 1, "north", "海岛地图", NAME[5], 5, 4); Board.at(g, TX - 2, Y + 1, TZ + 3, "south", "站背", "沙滩|海湾酒店", 5, 4); // 塔下南墙：朝站台一面为海岛地图，朝滨海大道一面为海报
     }
 
     // ---------- 楼梯与陈设 ----------
@@ -59,6 +59,6 @@ final class TransitBeach {
     static void furnish() {
         portal(Pen.site(g, -115, 0, 110, "south"), 0, 67, 1, 5); // 进站口：站名门架立在桥下道路的南口，过门左手即东南梯
         g.set(-112, 67, 111, "polished_andesite"); for (int x = -112; x <= -111; x++) for (int z = 110; z <= 111; z++) g.mark(x, z, G.PLAZA); // 门柱外侧铺平并算作门前场地，沿路的节日立柱避开这里
-        map(-121, Y, 110, "north", 5, "birch", RAIL);
+        panel(-121, Y, 110, "north", 5, false, "摩天轮|灯塔", "birch"); for (int x : new int[]{-123, -119}) g.set(x, Y + 1, 110, RAIL);
     }
 }

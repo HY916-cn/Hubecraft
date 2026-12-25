@@ -16,10 +16,10 @@ final class HarborGelato {
         for (int y = 1; y <= 5; y++) { for (int x = -4; x <= 4; x++) for (int z : new int[]{-9, 0}) p.set(x, y, z, (x & 1) == 0 ? Q : CH); for (int z = -8; z < 0; z++) for (int x : new int[]{-4, 4}) p.set(x, y, z, (z & 1) == 0 ? CH : Q); } p.walls(-4, 1, -9, 4, 1, 0, "polished_granite"); Kit.quoins(p, -4, -9, 4, 0, 1, 5, "quartz_pillar");
         for (int x = -3; x <= 3; x++) for (int z = -8; z <= 0; z++) p.set(x, 0, z, (x + z & 1) == 0 ? Q : "pink_terracotta"); p.fill(-4, 6, -9, 4, 6, 0, Q); p.fill(-3, 6, -8, 3, 6, -1, CU);
         // 奶油檐口：长短不一的滴挂
-        int[] f = {1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1}, sd = {1, 2, 1, 2, 1, 1, 2, 1, 2, 1}; for (int i = 0; i < 11; i++) for (int k = 0; k < f[i]; k++) { p.set(-5 + i, 6 - k, 1, "white_wool"); p.set(-5 + i, 6 - k, -10, "white_wool"); } for (int i = 0; i < 10; i++) for (int k = 0; k < sd[i]; k++) for (int x : new int[]{-5, 5}) p.set(x, 6 - k, -9 + i, "white_wool"); p.ring(-5, 7, -10, 5, 1, "white_wool_slab[type=bottom]"); p.ring(-4, 7, -9, 4, 0, "cherry_slab[type=bottom]");
+        int[] f = {1, 2, 1, 1, 2, 1, 2, 1, 1, 2, 1}, sd = {1, 2, 1, 2, 1, 1, 2, 1, 2, 1}; for (int i = 0; i < 11; i++) for (int k = 0; k < f[i]; k++) { if (i % 10 == 0) p.set(-5 + i, 6 - k, 1, "white_wool"); p.set(-5 + i, 6 - k, -10, "white_wool"); } for (int i = 0; i < 10; i++) for (int k = 0; k < sd[i]; k++) for (int x : new int[]{-5, 5}) p.set(x, 6 - k, -9 + i, "white_wool"); p.ring(-5, 7, -10, 5, 1, "white_wool_slab[type=bottom]"); p.ring(-4, 7, -9, 4, 0, "cherry_slab[type=bottom]");
         // 正面：敞开的门洞与两侧橱窗
         p.clear(-1, 1, 0, 1, 3, 0); p.fill(-1, 4, 0, 1, 4, 0, Q); for (int s : new int[]{-1, 1}) { p.fill(s * 2, 2, 0, s * 3, 3, 0, "glass_pane"); }
-        Board.plate(p, -1, 1, 1, 1, 4, "south", "冰淇淋店");
+        Board.at(p.g, 96, 73, 112, "south", "招牌", "冰淇淋店", 9, 2);
     }
 
     static void shop(Pen p) {

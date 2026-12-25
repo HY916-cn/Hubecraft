@@ -32,7 +32,7 @@ final class WildArchery {
     /** 前庭：小径自东口引入，正中铺道直通棚门，两侧各一根灯柱；地名牌立在来路西侧的坡口，朝向北来的人。 */
     static void court(G g, Pen w) {
         for (int x = X0 + 9; x <= X0 + 11; x++) for (int z = 35; z <= 38; z++) if ((g.occ(x, z) & G.ROAD) == 0) { w.set(x, Y, z, WildKit.LANE.full()); w.mark(x, z, G.KEEP); }
-        for (int k : new int[]{-1, 1}) WildKit.post(w, X0 + 10 + 3 * k, Y + 1, 30, 4, "south"); Board.gate(g, -195, 24, "north", "射箭场"); for (int z : new int[]{9, 17}) WildKit.post(w, -189, g.hi(-189, z) + 1, z, 3, "west"); w.markRect(-197, 8, -195, 22, G.KEEP); // 路灯都在东侧，西侧牌前留空
+        for (int k : new int[]{-1, 1}) WildKit.post(w, X0 + 10 + 3 * k, Y + 1, 30, 4, "south"); Board.medal(g, -194, 24, "north", "山林", 1, "射箭场"); for (int z : new int[]{9, 17}) WildKit.post(w, -189, g.hi(-189, z) + 1, z, 3, "west"); w.markRect(-197, 8, -195, 22, G.KEEP); // 路灯都在东侧，西侧牌前留空
         Flora.oak(g, -212, Y, 28, 1.1); Flora.birch(g, X0 + 10, Y, 27, 8); Flora.boulder(g, -213, Y, 38, 1.4);
     }
 }

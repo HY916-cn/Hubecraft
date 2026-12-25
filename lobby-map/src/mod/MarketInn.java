@@ -40,7 +40,7 @@ final class MarketInn {
 
     static void front(Pen p) {
         // 门洞与两侧窗
-        for (int x : new int[]{-2, 1}) p.fill(x, 1, 0, x, 4, 0, LG); p.fill(-2, 4, 0, 1, 4, 0, LG + "[axis=x]"); p.clear(-1, 1, 0, 0, 3, 0); p.fill(-1, 3, 0, 0, 3, 0, "glass_pane"); p.fill(-1, 0, 0, 0, 0, 0, "polished_andesite"); Board.plate(p, -1, 1, 0, 1, 4, "south", "客栈");
+        for (int x : new int[]{-2, 1}) p.fill(x, 1, 0, x, 4, 0, LG); p.fill(-2, 4, 0, 1, 4, 0, LG + "[axis=x]"); p.clear(-1, 1, 0, 0, 3, 0); p.fill(-1, 3, 0, 0, 3, 0, "glass_pane"); p.fill(-1, 0, 0, 0, 0, 0, "polished_andesite"); Board.at(p.g, 55, 83, 16, "north", "招牌", "客栈", 4, 2);
         p.fill(-5, 2, 0, -4, 3, 0, "glass_pane"); p.fill(3, 2, 0, 4, 3, 0, "glass_pane"); for (int x : new int[]{-5, 3}) { for (int s : new int[]{-1, 2}) if (x + s > -6 && x + s < 5) p.fill(x + s, 2, 1, x + s, 3, 1, SP + "_trapdoor[facing=south,open=true]"); Kit.sill(p, x, 2, 0, 2, SP, 7); }
         // 二层窗与花箱
         for (int x : new int[]{-5, 3}) { p.fill(x, 7, 1, x + 1, 8, 1, "glass_pane"); Kit.sill(p, x, 7, 1, 2, SP, 8); } p.fill(-1, 7, 1, 0, 8, 1, "glass_pane"); p.fill(-1, 6, 0, 0, 8, 0, "spruce_planks"); p.fill(-1, 7, 0, 0, 8, 0, "ochre_froglight"); Kit.sill(p, -1, 7, 1, 2, SP, 9);

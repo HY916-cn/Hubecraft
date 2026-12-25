@@ -23,8 +23,16 @@ public final class Winter {
     static int k(int x, int y, int z) { return G.in(x, y, z) ? KIND[g.v[G.idx(x, y, z)]] : AIR; }
 
     public static void build(G gg, Terrain t) {
-        g = gg; WinterGuide.scan(g); biomes(); trees(); int[] wy = new int[L]; float[] s = mantle(); for (int z = G.Z0; z <= G.Z1; z++) for (int x = G.X0; x <= G.X1; x++) column(x, z, s, wy); freeze(wy); sweep(); WinterFest.build(g); WinterGames.build(g); WinterHall.build(g); WinterTown.build(g); WinterSea.build(g); WinterGuide.build(g); tidy();
+        g = gg; WinterGuide.scan(g); SceneSea.winter(g); biomes(); trees(); int[] wy = new int[L]; float[] s = mantle(); for (int z = G.Z0; z <= G.Z1; z++) for (int x = G.X0; x <= G.X1; x++) column(x, z, s, wy); freeze(wy); sweep(); WinterFest.build(g); WinterGames.build(g); WinterHall.build(g); WinterTown.build(g); WinterSea.build(g); WinterGuide.build(g); tidy(); white();
     }
+    /** 被雪盖住的苔藓：多数换成雪块，其余换成带雪的草方块，台阶侧面一并变白；上面开着花的保留土层。土层侧面露出的苔藓换成积雪与岩石。 */
+    static void white() {
+        for (int z = G.Z0; z <= G.Z1; z++) for (int x = G.X0; x <= G.X1; x++) for (int y = g.top(x, z); y > G.SEA; y--) { if (!g.get(x, y, z).is(Blocks.MOSS_BLOCK)) continue; int k = k(x, y + 1, z); boolean snow = g.get(x, y + 1, z).is(Blocks.SNOW); if (snow || k == PLANT) g.set(x, y, z, snow && G.rnd(x, y, z, 512) < .8 ? "snow_block" : "grass_block[snowy=true]"); else if (bare(x, y, z)) g.set(x, y, z, G.rnd(x, y, z, 513) < .6 ? "snow_block" : rock(x, y, z)); }
+    }
+    /** 压在土层里、侧面朝外的苔藓：山坡的陡坎与滑道切开的断面。 */
+    static boolean bare(int x, int y, int z) { if (g.air(x, y + 1, z) || warm(x, y, z)) return false; for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (G.in(x + d[0], z + d[1]) && g.air(x + d[0], y, z + d[1])) return true; return false; }
+    /** 这一列土层下面的岩石。 */
+    static String rock(int x, int y, int z) { while (y > G.SEA && g.get(x, y, z).is(Blocks.MOSS_BLOCK)) y--; String n = G.name(g.get(x, y, z)); return n.matches("stone|andesite|tuff|cobblestone|mossy_cobblestone|gravel|calcite|diorite") ? n : "stone"; }
     /** 跑酷落脚点与起步营地只留一层薄雪，保持原有跳跃高度。 */
     static void sweep() {
         if (Parkour.ST.isEmpty()) Parkour.route(); for (Parkour.Step q : Parkour.ST) for (int x = q.x1() - 1; x <= q.x2() + 1; x++) for (int z = q.z1() - 1; z <= q.z2() + 1; z++) for (int y = q.y(); y <= q.y() + 1; y++) thin(x, y, z); for (int x = -92; x <= -74; x++) for (int z = -158; z <= -143; z++) if ((g.occ(x, z) & (G.KEEP | G.ROAD)) != 0) for (int y = 80; y <= 83; y++) thin(x, y, z);
@@ -61,6 +69,8 @@ public final class Winter {
     static boolean spread(int x, int z) { if (!wide(x, z, 13)) return false; int h = g.hi(x, z); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { if (g.hi(x + a, z + b) != h) return false; for (int y = h + 1; y <= h + 5; y++) { int k = k(x + a, y, z + b); if (k != AIR && k != PLANT && k != LEAF && !g.get(x + a, y, z + b).is(Blocks.SNOW)) return false; } } return true; }
     /** 三格内有道路：广场与院落的薄雪避开这里，路口铺装保持连续。 */
     static boolean mouth(int x, int z) { for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) if ((g.occ(x + a, z + b) & G.ROAD) != 0) return true; return false; }
+    /** 水上木栈道的桥面：三格内的下方是海水。中间扫净，薄雪只留在栏杆脚下。 */
+    static boolean deck(int x, int y, int z) { if (y > G.SEA + 6 || !G.name(g.get(x, y, z)).matches(".*_planks|stripped_.*_wood")) return false; for (int a = -3; a <= 3; a += 3) for (int b = -3; b <= 3; b += 3) if (G.in(x + a, G.SEA, z + b) && g.get(x + a, G.SEA, z + b).is(Blocks.WATER)) return true; return false; }
     /** 逐列积雪：宽路与桥面中间扫净，薄雪只留在两侧路缘；小径整条扫净；广场与院落另有零星薄雪。 */
     static void column(int x, int z, float[] s, int[] wy) {
         if (x >= 22 && x <= 47 && z >= 79 && z <= 104) { for (int q = g.top(x, z); q > 71; q--) if (k(x, q, z) == PLANT) g.set(x, q, z, "air"); return; }
@@ -68,6 +78,7 @@ public final class Winter {
         for (; y >= G.Y0; y--) { int k = k(x, y, z); if (k == AIR) continue; if (k == PLANT) { bed |= G.name(g.get(x, y, z)).matches(".*(tulip|poppy|rose|peony|dandelion|daisy|allium|cornflower|orchid|bluet|lilac|sunflower).*"); g.set(x, y, z, "air"); continue; } if (k == LEAF || g.v[G.idx(x, y, z)] == SNOW) { if (g.air(x, y + 1, z) && !under && r < .86) snow(x, y + 1, z, r < .3 ? 2 : 1); else if (g.air(x, y + 1, z) && under && r < .4) snow(x, y + 1, z, 1); under = true; continue; } if (k == LOG && (under || (o & G.BUILD) == 0)) { if (!under && g.air(x, y + 1, z)) snow(x, y + 1, z, 1); under = true; continue; } break; }
         if (y < G.Y0) return; int k = k(x, y, z), k1 = y + 1; BlockState b = g.get(x, y, z); if (k == WATER) { wy[G.col(x, z)] = y; return; } if (k == LIGHT || k == OTHER || guide(b)) return; boolean roof = (o & G.BUILD) != 0 && y > gh + 2 || y > gh + 4;
         if (k == STAIR || k == SLAB) { if (!roof) { if (k == SLAB && (o & (G.ROAD | G.BRIDGE)) == 0 && n > .12) g.set(x, y, z, "white_wool_slab"); return; } if (n + .25 * G.noise(x * .5, z * .5, 506) > -.22) { BlockState w = G.b(k == STAIR ? "white_wool_stairs" : "white_wool_slab"); for (String p : new String[]{"facing", "half", "shape", "type"}) if (G.has(b, p)) w = G.with(w, p, G.prop(b, p)); g.set(x, y, z, w); } return; }
+        if (roof && deck(x, y, z)) { if (n > -.05 && r < .85 && !(deck(x - 1, y, z) && deck(x + 1, y, z) && deck(x, y, z - 1) && deck(x, y, z + 1))) snow(x, k1, z, 1); return; }
         if (roof) { if (n > -.35) { if (n > -.12 && !g.air(x, y - 1, z) && Math.abs(g.top(x + 1, z) - y) <= 2 && Math.abs(g.top(x, z + 1) - y) <= 2 && !G.name(b).contains("glass")) g.set(x, y, z, "snow_block"); snow(x, k1, z, n > .15 ? 2 : 1); } return; } String m = G.name(b);
         if (paved(x, y, z)) { boolean edge = false; for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) edge |= !paved(x + d[0], g.hi(x + d[0], z + d[1]), z + d[1]); if (edge ? r < .6 && wide(x, z, 7) : (o & (G.ROAD | G.BRIDGE)) == 0 && n > .24 && r < .8 && !mouth(x, z) && spread(x, z)) snow(x, k1, z, 1); return; }
         if (m.equals("farmland")) { g.set(x, y, z, "dirt"); snow(x, k1, z, 1 + (int) (r * 2)); return; } if (m.contains("sand") && !m.contains("sandstone") && y <= G.SEA + 1) { if (n > -.1) snow(x, k1, z, 1); return; }

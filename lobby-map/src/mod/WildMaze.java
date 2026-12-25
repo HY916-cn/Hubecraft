@@ -65,6 +65,6 @@ final class WildMaze {
     }
     /** 入口：两根顶灯石柱夹着修剪成拱的绿篱，地名牌立在右侧篱前。 */
     static void gate(G g, Pen p) {
-        for (int z : new int[]{3 * IN, 3 * IN + 3}) { p.fill(0, 1, z, 0, 4, z, "mossy_stone_bricks*2|stone_bricks"); p.set(0, 5, z, "chiseled_stone_bricks"); p.set(0, 6, z, "lantern"); } p.fill(0, 4, 3 * IN + 1, 0, 5, 3 * IN + 2, HEDGE); Board.gate(g, X - 1, Z + 3 * IN + 7, "west", "树篱迷宫"); for (int x = -152; x <= -146; x += 3) for (int z = -48; z <= -36; z += 4) if (g.occ(x, z) == 0) g.mark(x, z, G.KEEP); // 牌前不长树
+        for (int z : new int[]{3 * IN, 3 * IN + 3}) { p.fill(0, 1, z, 0, 4, z, "mossy_stone_bricks*2|stone_bricks"); p.set(0, 5, z, "chiseled_stone_bricks"); p.set(0, 6, z, "lantern"); } p.fill(0, 4, 3 * IN + 1, 0, 5, 3 * IN + 2, HEDGE); Board.medal(g, X - 1, Z + 3 * IN + 6, "west", "山林", 1, "树篱迷宫"); for (int x = -152; x <= -146; x += 3) for (int z = -48; z <= -36; z += 4) if (g.occ(x, z) == 0) g.mark(x, z, G.KEEP); // 牌前不长树
     }
 }

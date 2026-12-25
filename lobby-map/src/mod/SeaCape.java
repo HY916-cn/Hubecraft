@@ -27,7 +27,7 @@ final class SeaCape {
         for (int x = DX - 4; x <= DX + 4; x++) for (int z = 189; z <= 195; z++) { boolean e = Math.abs(x - DX) == 4 || z == 189 || z == 195; SeaKit.ground(g, x, z, Y, e ? "polished_andesite" : Lighthouse.PAVE, "smooth_sandstone_slab", "stone"); w.mark(x, z, G.BUILD); for (int y = Y - 1; y > 62 && (w.air(x, y, z) || y > Y - 4); y--) w.set(x, y, z, STONE); }
         for (int z = 194; z <= 203; z++) for (int a = -2; a <= 2; a++) { int x = DX + a; boolean side = Math.abs(a) == 2; if (side && z > 201) continue; w.set(x, Y, z, side || z == 203 ? "stripped_spruce_wood[axis=" + (side ? "z" : "x") + "]" : z % 3 == 2 ? "white_concrete" : "spruce_planks"); if (z > 195) w.set(x, Y - 1, z, side ? "spruce_wood[axis=z]" : z % 3 == 0 ? "spruce_wood[axis=x]" : "air"); if (side) w.set(x, Y + 1, z, z == 201 || z == 195 ? "stripped_pale_oak_wood" : "pale_oak_fence"); if (side && (z == 201 || z == 195)) w.set(x, Y + 2, z, "lantern"); }
         for (int s : new int[]{-2, 2}) for (int i = 0; i < 5; i++) { w.set(DX + s, Y - 2 - i, 200 - i, "stripped_spruce_wood"); if (i < 4) w.set(DX + s, Y - 3 - i, 200 - i, "stripped_spruce_wood"); }
-        Board.plate(g, DX - 3, 190, "north", "跳水台"); w.markRect(DX - 4, 176, DX - 1, 188, G.KEEP); // 门牌正前方不长高草
+        Board.medal(g, DX - 2, 190, "north", "海滨", 1, "跳水台"); w.markRect(DX - 4, 176, DX - 1, 188, G.KEEP); // 圆章正前方不长高草
         Meta.add("game", "跳水台", DX + .5, Y + 1, 193.5, 0, "木台外挑出崖，下方海湾水深八格；上岸后沿石阶返回");
     }
 

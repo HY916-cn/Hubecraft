@@ -33,7 +33,7 @@ final class HarborBoats {
         // 起点门架：横跨赛道，黑白格旗横梁
         Pen w = new Pen(g, 0, 0, 0); for (int z : new int[]{146, 157}) { for (int y = HarborQuay.seabed(146, z); y <= 72; y++) w.set(146, y, z, "stripped_dark_oak_log"); w.set(146, 73, z, "lantern"); for (int y = 62; y <= 63; y++) w.set(146, y, z, "orange_concrete"); }
         for (int z = 147; z <= 156; z++) { w.set(146, 69, z, "stripped_spruce_log[axis=z]"); w.set(146, 70, z, z % 2 == 0 ? "black_concrete" : "white_concrete"); w.set(146, 71, z, z % 2 == 0 ? "white_concrete" : "black_concrete"); w.set(146, 72, z, "stripped_spruce_log[axis=z]"); } for (int z : new int[]{149, 154}) w.set(146, 68, z, "lantern[hanging=true]");
-        Board.plate(g, 139, 130, "north", "划船赛道"); Meta.add("game", "划船赛道", 142.5, 64, 146.5, -90, "东栈桥尽头出发，门架处起终点合一");
+        Board.medal(g, 140, 130, "north", "海滨", 1, "划船赛道"); Meta.add("game", "划船赛道", 142.5, 64, 146.5, -90, "东栈桥尽头出发，门架处起终点合一");
     }
     static void buoy(G g, int x, int z, String c) { for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) if (g.get(x + a, 62, z + b).getFluidState().isEmpty()) return; g.set(x, 61, z, "iron_chain[waterlogged=true]"); g.set(x, 62, z, c + "_concrete"); g.set(x, 63, z, "sea_lantern"); g.set(x, 64, z, c + "_concrete_slab[type=bottom]"); }
 }

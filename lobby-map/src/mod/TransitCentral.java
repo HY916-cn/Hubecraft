@@ -29,7 +29,7 @@ final class TransitCentral {
             // 屋脊气楼
             for (int s = -1; s <= 1; s += 2) { g.set(x, 87, CZ + 2 * s, r ? CU : "glass_pane"); g.set(x, 88, CZ + 2 * s, Kit.TEAL.slab("bottom")); g.set(x, 88, CZ + s, Kit.TEAL.slab("top")); } g.set(x, 89, CZ, Kit.TEAL.slab("bottom")); g.set(x, 88, CZ, Kit.TEAL.slab("top"));
             for (int s = -1; s <= 1; s += 2) if (x <= X1 && !(s < 0 && x >= HX0 - 1 && x <= HX1 + 1)) g.set(x, 82, CZ + 9 * s, r ? "waxed_oxidized_chiseled_copper" : CU);
-            if (r && x < X1) { for (int dz = -8; dz <= 8; dz++) if (g.air(x, 83, CZ + dz)) g.set(x, 83, CZ + dz, "iron_chain[axis=z]"); for (int s = -1; s <= 1 && x != 33; s += 2) { int z = CZ + 7 * s; g.set(x, 83, z, CU + "_slab[type=top]"); g.set(x, 82, z, "iron_chain"); g.set(x, 81, z, "iron_chain"); g.set(x, 80, z, LAMP + "[hanging=true]"); } g.set(x, 86, CZ - 1, CU + "_slab[type=top]"); g.set(x, 86, CZ + 1, CU + "_slab[type=top]"); g.set(x, 86, CZ, "ochre_froglight"); } }
+            if (r && x < X1) { for (int dz = -8; dz <= 8; dz++) if (g.air(x, 83, CZ + dz)) g.set(x, 83, CZ + dz, "iron_chain[axis=z]"); for (int s = -1; s <= 1 && x != 33; s += 2) { int z = CZ + 7 * s; g.set(x, 83, z, CU + "_slab[type=top]"); g.set(x, 82, z, "iron_chain"); g.set(x, 81, z, LAMP + "[hanging=true]"); } g.set(x, 86, CZ - 1, CU + "_slab[type=top]"); g.set(x, 86, CZ + 1, CU + "_slab[type=top]"); g.set(x, 86, CZ, "ochre_froglight"); } }
         for (int x : new int[]{28, 38, 48}) column(x, CZ + 9); column(48, CZ - 9);
     }
     static void column(int x, int z) { g.set(x, 76, z, PL); g.set(x, 77, z, "chiseled_quartz_block"); for (int y = 78; y <= 81; y++) g.set(x, y, z, CU); for (String[] d : new String[][]{{"1", "0", "west"}, {"-1", "0", "east"}, {"0", "1", "north"}, {"0", "-1", "south"}}) { int a = x + Integer.parseInt(d[0]), b = z + Integer.parseInt(d[1]); if (a <= X1) g.set(a, 81, b, CU + "_stairs[half=top,facing=" + d[2] + "]"); } }
@@ -77,9 +77,9 @@ final class TransitCentral {
     }
     // ---------- 陈设 ----------
     static void furnish() {
-        // 候车厅两侧花园，花前各一张长椅，东侧长椅上方为线路图
+        // 候车厅两侧花园，花前西侧立海岛地图，东侧为线路图与长椅
         for (int[] q : new int[][]{{19, 25}, {41, 47}}) { int a = q[0], b = q[1], c = (a + b) / 2; for (int x = a; x <= b; x++) { g.set(x, 76, 48, PL); g.set(x, 76, 47, TC); for (int z = 44; z <= 46; z++) { g.set(x, 76, z, "grass_block"); g.set(x, 77, z, z == 44 ? "~azalea_leaves*3|flowering_azalea_leaves*2" : G.rnd(x, 1, z, 7) < .8 ? "~pink_tulip|allium|oxeye_daisy|white_tulip" : "short_grass"); } g.set(x, 78, 44, G.rnd(x, 2, 44, 7) < .6 ? "~azalea_leaves*3|flowering_azalea_leaves*2" : "air"); }
-            if (a > 33) map(c, 76, 47, "south", 0, "spruce", null); else Kit.bench(w, c - 1, 77, 47, 3, "south", "spruce"); }
+            panel(c, 76, 47, "south", 0, a < 33, a < 33 ? "热气球|摩天轮" : "沙滩|瀑布跑酷", a < 33 ? null : "spruce"); }
         // 南站台：柱间长椅，两侧留出通往露台的踏步
         for (int c : new int[]{23, 33, 43}) Kit.bench(w, c - 1, 77, 66, 3, "north", "spruce");
         // 两侧站台正中的站名牌：北侧在候车厅门楣，南侧在两柱之间的横梁

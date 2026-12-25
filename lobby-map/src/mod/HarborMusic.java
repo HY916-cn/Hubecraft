@@ -33,7 +33,7 @@ final class HarborMusic {
         // 门洞与边窗
         HarborKit.archway(p, -1, 1, -1, 3, 3, "air", "smooth_quartz"); for (int j = 0; j < 2; j++) { String h = j == 0 ? "lower" : "upper"; p.set(-1, 1 + j, -1, "dark_oak_door[facing=north,half=" + h + ",hinge=left,open=true]"); p.set(1, 1 + j, -1, "dark_oak_door[facing=north,half=" + h + ",hinge=right,open=true]"); }
         for (int s : new int[]{-3, 3}) { p.fill(s, 2, -1, s, 3, -1, "yellow_stained_glass_pane"); p.set(s, 4, -1, "smooth_quartz_slab[type=top]"); p.set(s, 1, 0, "flowering_azalea_leaves"); p.set(s < 0 ? -4 : 4, 1, 0, "azalea_leaves"); p.set(s, 4, 0, "lantern[hanging=true]"); }
-        p.fill(-W + 1, V - 1, -1, W - 1, V - 1, -1, "cut_sandstone"); for (int s : new int[]{-2, 2}) { p.set(s, 1, 0, "chiseled_quartz_block"); p.fill(s, 2, 0, s, 4, 0, "quartz_pillar"); } p.fill(-3, 5, 0, 3, 6, 0, "smooth_quartz"); Board.gate(p, -1, 1, 1, 1, 5, "south", "音乐厅");
+        p.fill(-W + 1, V - 1, -1, W - 1, V - 1, -1, "cut_sandstone"); for (int s : new int[]{-2, 2}) { p.set(s, 1, 0, "chiseled_quartz_block"); p.fill(s, 2, 0, s, 4, 0, "quartz_pillar"); } p.fill(-3, 5, 0, 3, 6, 0, "smooth_quartz"); Board.at(p.g, 94, 88, -22, "north", "招牌", "音乐厅", 7, 2);
         p.set(0, V + 6, 0, "waxed_lightning_rod");
     }
 

@@ -34,20 +34,17 @@ final class TransitLine {
             if (at != null) post(at[0], at[1], face(-ux, -uz)); }
     }
     static void post(int x, int z, String f) {
-        int h = g.hi(x, z); used.add(new int[]{x, z}); g.mark(x, z, G.BUILD); Pen p = Pen.site(g, x, h, z, f); p.set(0, 0, 0, "polished_andesite"); p.set(0, 1, 0, "polished_blackstone"); p.set(0, 2, 0, WHITE); p.set(0, 3, 0, "red_concrete"); p.set(0, 4, 0, WHITE); p.set(0, 5, 0, "red_stained_glass"); p.set(0, 6, 0, INK + "_slab[type=bottom]");
-        for (Pen q : new Pen[]{p, p.turn(2)}) if (q.air(0, 5, 1)) Txt.banner(q, 0, 5, 1, "south", "white", "cross:red", "border:white"); for (int s = -1; s <= 1; s += 2) if (p.air(s, 5, 0) && p.air(s, 4, 0)) { p.set(s, 5, 0, "dark_oak_fence"); p.set(s, 4, 0, LAMP + "[hanging=true]"); }
+        int h = g.hi(x, z); used.add(new int[]{x, z}); g.mark(x, z, G.BUILD); Board.cross(g, x, z, f); if (g.air(x, h + 2, z)) g.set(x, h + 2, z, "light[level=13]");
     }
 
     // ---------- 信号灯 ----------
     static int[] find(int k, int side, int span) { for (int a = 0; a <= span; a++) for (int s = -1; s <= 1; s += 2) { int i = Math.floorMod(k + a * s * 2, r.n); if (t.railKind[i] == 1 || t.railKind[i] == 2) continue; for (double o = 5.4; o <= 6.6; o += .6) { int x = (int) Math.floor(r.x[i] - r.dz[i] * side * o), z = (int) Math.floor(r.z[i] + r.dx[i] * side * o); if (free(x, z, r.y[i])) return new int[]{x, z, i}; } } return null; }
-    /** 每站进站方向前方一座色灯信号机：黑色灯箱镶白边，上红下绿，绿灯亮。 */
+    /** 每站进站方向前方一座色灯信号机，与道口标志同一套：海军蓝与白相间的细柱，海军蓝灯牌镶白边，黄铜灯圈，上红下绿，绿灯亮。 */
     static void signals() {
-        for (int n = 0; n < 6; n++) { int[] q = find(STOP[n] - 70, 1, 22); if (q == null) q = find(STOP[n] - 70, -1, 22); if (q == null) continue; used.add(q); int h = g.hi(q[0], q[1]); g.mark(q[0], q[1], G.BUILD); Pen p = Pen.site(g, q[0], h, q[1], face(-r.dx[q[2]], -r.dz[q[2]])); p.set(0, 0, 0, "polished_andesite"); p.fill(0, 1, 0, 0, 3, 0, INK + "_wall"); p.fill(0, 4, 0, 0, 5, 0, "black_concrete"); lens(p, 5, .95, 1.95, WHITE, false); lens(p, 5, .85, 1.85, "black_concrete", false); lens(p, 4.5, .5, .5, "lime_concrete", true); lens(p, 5.5, .5, .5, "red_nether_bricks", false); }
+        for (int n = 0; n < 6; n++) { int[] q = find(STOP[n] - 70, 1, 22); if (q == null) q = find(STOP[n] - 70, -1, 22); if (q == null) continue; used.add(q); int h = g.hi(q[0], q[1]); g.mark(q[0], q[1], G.BUILD); String f = face(-r.dx[q[2]], -r.dz[q[2]]); signal(q[0], h + 1, q[1], f); Board.sight(q[0], h + 3, q[1], f, 1, 3); }
     }
-    /** 灯箱正面的一片：中心高 y、宽 w、高 h；方形的每隔 22.5° 叠一片成圆灯，lit 为亮灯。 */
-    static void lens(Pen p, double y, double w, double h, String b, boolean lit) {
-        int nx = p.wx(0, 1) - p.wx(0, 0), nz = p.wz(0, 1) - p.wz(0, 0); double out = w == h ? .55 : w > .9 ? .51 : .53, yaw = switch (p.dir("south")) { case "south" -> 0; case "west" -> -90; case "north" -> 180; default -> 90; };
-        for (int k = 0; k < (w == h ? 4 : 1); k++) Txt.block(g, "lobby_signal", p.ox + .5 + nx * out, p.oy + y, p.oz + .5 + nz * out, w, h, .02 + k * .002, yaw, k * 22.5, b, lit ? "brightness:{sky:15,block:15}," : "");
+    static void signal(int x, int y, int z, String f) {
+        Board.Frame p = new Board.Frame(g, x + .5, y, z + .5, f, "lobby_signal"); p.put(0, .16, 0, .5, .32, .5, 0, "polished_andesite"); for (int i = 0; i < 5; i++) p.put(0, .32 + .5 * (i + .5), 0, .17, .5, .17, 0, i % 2 == 0 ? "blue_concrete" : "smooth_quartz"); p.put(0, 3.5, 0, .86, 1.62, .2, 0, "smooth_quartz").put(0, 3.5, .01, .72, 1.48, .22, 0, "blue_concrete").put(0, 4.38, 0, .5, .14, .26, 0, "smooth_quartz").put(0, 4.5, 0, .17, .17, .17, 45, "gold_block"); for (int e = 0; e < 2; e++) { double v = e == 0 ? 3.86 : 3.14; for (int i = 0; i < 4; i++) p.put(0, v, .125 + i * .001, .5, .21, .02, i * 45, "waxed_copper_block"); for (int i = 0; i < 4; i++) p.lit(0, v, .14 + i * .001, .4, .166, .02, i * 45, e == 0 ? "red_nether_bricks" : "lime_concrete", e == 1); p.put(0, v + .27, .22, .52, .05, .22, 0, "blue_concrete"); }
     }
 
     // ---------- 桥栏 ----------

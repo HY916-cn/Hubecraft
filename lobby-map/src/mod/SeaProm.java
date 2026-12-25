@@ -11,7 +11,7 @@ final class SeaProm {
     static int line(int x) { return x < -28 ? 123 : 122; }
 
     static void build(G g, Terrain t) {
-        Pen w = SeaKit.world(g); wall(g, w); for (int c : STEPS) steps(g, w, c, line(c)); for (int c : BAYS) bay(g, w, c); for (int x : LAMPS) SeaPier.lamp(w, x, 69, line(x), true); green(g, w); cove(g, w); hill(g, w); Board.gate(g, -33, 122, "north", "沙滩"); // 牌立在 -26 台阶西侧
+        Pen w = SeaKit.world(g); wall(g, w); for (int c : STEPS) steps(g, w, c, line(c)); for (int c : BAYS) bay(g, w, c); for (int x : LAMPS) SeaPier.lamp(w, x, 69, line(x), true); green(g, w); cove(g, w); hill(g, w); Board.both(g, -32, g.hi(-33, 122) + 1, 121, "north", "街区", "沙滩", "街区背", "沙滩", 3, 4); // 冲浪板立在 -26 台阶西侧
         Meta.add("view", "滨海大道观海台", 15.5, 68, 124.5, 0, "海堤外挑的小平台，正对沙滩与海湾");
     }
 

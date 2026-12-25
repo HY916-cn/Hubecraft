@@ -63,7 +63,9 @@ final class HarborQuay {
 
     // ---------- 广场陈设 ----------
     static void square() {
-        Board.gate(g, 120, 121, "north", "港湾");
+        // 港湾正门：正对隧道路口的两根系缆木桩托起船名板，两面同字，门内即罗盘广场与中栈桥
+        for (int s = -1; s <= 1; s += 2) { int x = 114 + 5 * s; g.set(x, 68, 121, "polished_andesite"); g.set(x, 69, 121, "dark_oak_log"); for (int y = 70; y <= 75; y++) g.set(x, y, 121, "stripped_dark_oak_log"); g.set(x, 76, 121, "smooth_quartz_slab"); g.set(x, 74, 120, "lantern[hanging=true]"); g.set(x, 75, 120, "dark_oak_fence"); for (double y : new double[]{70.6, 74.4}) Txt.block(g, "lobby_board", x + .5, y, 121.5, 1.06, .34, 1.06, 0, 0, "stripped_oak_wood", ""); }
+        for (int x = 110; x <= 118; x++) g.set(x, 75, 121, "stripped_dark_oak_log[axis=x]"); for (int x = 110; x <= 118; x += 8) g.set(x, 74, 121, "dark_oak_stairs[half=top,facing=" + (x == 110 ? "west" : "east") + "]"); for (int x = 111; x <= 117; x++) for (int y = 73; y <= 74; y++) g.set(x, y, 121, "stripped_dark_oak_log[axis=x]"); Board.at(g, 117, 73, 120, "north", "街区", "港湾", 7, 2); Board.at(g, 111, 73, 122, "south", "街区", "港湾", 7, 2);
         for (int x : new int[]{107, 119}) { Kit.planter(w, x, 122, x + 2, 124, 68, TR, null); w.set(x + 1, 68, 123, "grass_block"); for (int[] c : new int[][]{{0, 0}, {2, 0}, {0, 2}, {2, 2}}) w.set(x + c[0], 69, 122 + c[1], "flowering_azalea_leaves"); Flora.palm(g, x + 1, 68, 123, 8); }
         for (int[] c : new int[][]{{98, 129}, {118, 131}, {110, 131}, {138, 131}}) Kit.lamp(w, c[0], 68, c[1], 1); Kit.lamp(w, 106, 68, 123, 1); Kit.lamp(w.at(122, 68, 123).turn(1), 0, 0, 0, 1); Kit.lamp(w, 146, 68, 126, 1);
         Kit.bench(w, 120, 68, 131, 3, "south", "spruce"); Kit.bench(w, 104, 68, 127, 0, "south", "spruce"); w.set(103, 68, 127, "air"); w.set(104, 68, 127, "air");

@@ -103,7 +103,7 @@ final class HallIn {
     /** 玩法门：彩色光幕与门楣上的数字。画笔原点为墙内侧第一格，正面朝室内。 */
     static void gate(Pen q, int i) {
         String c = GATE[i]; for (int x = -2; x <= 2; x++) for (int y = 1; y <= 6; y++) { boolean in = Math.abs(x) <= 1 && y <= 4; if (in) { q.set(x, y, 0, c + "_stained_glass"); q.set(x, y, 1, "air"); } else { q.set(x, y, 0, y == 6 ? TR : W); q.set(x, y, 1, y == 6 ? "smooth_quartz_slab[type=top]" : Math.abs(x) == 2 ? QP : W); } } q.set(-2, 1, 1, CQ); q.set(2, 1, 1, CQ); q.set(-2, 5, 1, CQ); q.set(2, 5, 1, CQ); q.set(-1, 5, 0, "sea_lantern"); q.set(0, 5, 0, "sea_lantern"); q.set(1, 5, 0, "sea_lantern"); q.set(-1, 4, 1, "smooth_quartz_stairs[half=top,facing=west]"); q.set(1, 4, 1, "smooth_quartz_stairs[half=top,facing=east]");
-        for (int x = -1; x <= 1; x++) for (int z = 0; z <= 3; z++) q.set(x, 0, z, c + "_concrete"); Board.number(q, 0, 5, 2, "south", i + 1); double yaw = switch (q.dir("south")) { case "south" -> 180; case "west" -> -90; case "north" -> 0; default -> 90; }; Meta.add("portal", "玩法入口 " + (i + 1), q.wx(0, 2) + .5, 83, q.wz(0, 2) + .5, yaw, "光幕为 3×4 " + c + "_stained_glass，可绑定传送");
+        for (int x = -1; x <= 1; x++) for (int z = 0; z <= 3; z++) q.set(x, 0, z, c + "_concrete"); Board.wall(q, 0, 2, 0, 2, 5, "south", "门号", "" + (i + 1), 1, 1); double yaw = switch (q.dir("south")) { case "south" -> 180; case "west" -> -90; case "north" -> 0; default -> 90; }; Meta.add("portal", "玩法入口 " + (i + 1), q.wx(0, 2) + .5, 83, q.wz(0, 2) + .5, yaw, "光幕为 3×4 " + c + "_stained_glass，可绑定传送");
     }
 
     // ---------- 荣誉馆（东翼二层） ----------
@@ -111,11 +111,11 @@ final class HallIn {
     static void honor() {
         int y = F2 + 1; for (int x = 19; x <= 44; x++) for (int z = -36; z <= -14; z++) { double r = Math.hypot(x - 33, z + 25); if (r >= 7.85 && (r < 9.9 || Math.abs(z + 25) < 2)) p.set(x, y, z, "red_carpet"); }
         // 三级领奖台：冠军居中，亚军在左，季军在右
-        int[][] pod = {{-25, 3}, {-28, 2}, {-22, 1}}; String[] top = {GOLD, "iron_block", "waxed_copper_block"}, suit = {"golden", "iron", "copper"}; for (int i = 0; i < 3; i++) { int z = pod[i][0], h = pod[i][1]; p.fill(45, y, z - 1, 47, y + h - 1, z + 1, W); p.fill(45, y + h - 1, z - 1, 47, y + h - 1, z + 1, top[i]); Board.number(p, 44, y + h - 1, z, "west", i + 1);
+        int[][] pod = {{-25, 3}, {-28, 2}, {-22, 1}}; String[] top = {GOLD, "iron_block", "waxed_copper_block"}, suit = {"golden", "iron", "copper"}; for (int i = 0; i < 3; i++) { int z = pod[i][0], h = pod[i][1]; p.fill(45, y, z - 1, 47, y + h - 1, z + 1, W); p.fill(45, y + h - 1, z - 1, 47, y + h - 1, z + 1, top[i]); Board.wall(p, 44, z, 44, z, y + h - 1, "west", "名次", "" + (i + 1), 1, 1);
             g.ents.add(String.format(java.util.Locale.ROOT, "{id:\"minecraft:armor_stand\",Pos:[%.1fd,%dd,%.1fd],Rotation:[90f,0f],Tags:[\"lobby_statue\"],Invulnerable:1b,NoGravity:1b,ShowArms:1b,NoBasePlate:1b,DisabledSlots:4144959,equipment:{head:{id:\"minecraft:%4$s_helmet\",count:1},chest:{id:\"minecraft:%4$s_chestplate\",count:1},legs:{id:\"minecraft:%4$s_leggings\",count:1},feet:{id:\"minecraft:%4$s_boots\",count:1}}}", p.wx(46, z) + .5, 82 + y + h, p.wz(46, z) + .5, suit[i])); }
         for (int z = -29; z <= -21; z++) p.set(46, Hall.EAVE - 1, z, z % 3 == -1 ? "ochre_froglight" : W);
         // 榜墙：5×3 格深色底板，左侧自上而下为金、铁、铜三枚奖牌，右侧可贴排行文字
-        for (int s = -1; s <= 1; s += 2) { int c = -25 + 7 * s; p.fill(47, y, c - 2, 47, y + 5, c + 2, W); p.fill(47, y + 1, c - 2, 47, y + 3, c + 2, "black_concrete"); p.fill(46, y, c - 2, 46, y, c + 2, "smooth_quartz_slab"); Board.plate(p, 46, c - 2, 46, c + 2, y + 4, "west", s < 0 ? "跑酷榜" : "竞速榜"); for (int i = 0; i < 3; i++) Txt.frame(p, 46, y + 3 - i, c - 2, "west", "{id:\"minecraft:" + new String[]{"gold", "iron", "copper"}[i] + "_ingot\",count:1}", true); for (int z : new int[]{c - 3, c + 3}) if (Math.abs(z + 25) == 10) { p.fill(47, y, z, 47, y + 5, z, QP); p.set(47, y, z, CQ); p.set(47, y + 5, z, CQ); } }
+        for (int s = -1; s <= 1; s += 2) { int c = -25 + 7 * s; p.fill(47, y, c - 2, 47, y + 5, c + 2, W); p.fill(47, y + 1, c - 2, 47, y + 3, c + 2, "black_concrete"); p.fill(46, y, c - 2, 46, y, c + 2, "smooth_quartz_slab"); Board.wall(p, 46, c - 2, 46, c + 2, y + 4, "west", "厅室", s < 0 ? "跑酷榜" : "竞速榜", 5, 1); for (int i = 0; i < 3; i++) Txt.frame(p, 46, y + 3 - i, c - 2, "west", "{id:\"minecraft:" + new String[]{"gold", "iron", "copper"}[i] + "_ingot\",count:1}", true); for (int z : new int[]{c - 3, c + 3}) if (Math.abs(z + 25) == 10) { p.fill(47, y, z, 47, y + 5, z, QP); p.set(47, y, z, CQ); p.set(47, y + 5, z, CQ); } }
         for (int i = 0; i < 8; i++) Txt.banner(p, 24 + i % 4 * 6, y + 3, i < 4 ? -39 : -11, i < 4 ? "south" : "north", GATE[i], "stripe_center:white", "border:white"); for (int z : new int[]{-34, -16}) Kit.bench(p, 19, y, z - 1, 3, "east", "dark_oak"); for (int z : new int[]{-38, -12}) Kit.plant(p, 20, y, z, 1);
     }
 
@@ -130,7 +130,7 @@ final class HallIn {
 
     // ---------- 门牌 ----------
     /** 东翼两层的门牌，挂在中庭一侧的门洞上沿。 */
-    static void signs() { Board.plate(p, 16, -27, 16, -23, F2 - 1, "west", "玩法大厅"); Board.plate(p, 16, -27, 16, -23, F2 + 6, "west", "荣誉馆"); }
+    static void signs() { Board.wall(p, 16, -27, 16, -23, F2 - 1, "west", "厅室", "玩法大厅", 5, 1); Board.wall(p, 16, -27, 16, -23, F2 + 6, "west", "厅室", "荣誉馆", 5, 1); }
     static void meta() {
         Meta.add("poi", "主楼", .5, 83, p.wz(0, -8) + .5, 180, "蓝鲸、珊瑚池与地球仪问讯台"); Meta.add("poi", "玩法大厅", p.wx(20, 0) + .5, 83, p.wz(0, -25) + .5, -90, "8 座编号玩法门"); Meta.add("poi", "荣誉馆", p.wx(21, 0) + .5, 90, p.wz(0, -25) + .5, -90, "三级领奖台与两面榜墙"); Meta.add("poi", "海岛沙盘", p.wx(-20, 0) + .5, 90, p.wz(0, -25) + .5, 90, "主楼二层西侧环廊，隔着玻璃护栏俯瞰全岛模型"); Meta.add("view", "西观景塔", p.wx(-Hall.TX - 6, 0) + .5, 105, p.wz(0, Hall.TZ) + .5, 60, "俯瞰河谷、森林与瀑布"); Meta.add("view", "东观景塔", p.wx(Hall.TX + 6, 0) + .5, 105, p.wz(0, Hall.TZ) + .5, -60, "俯瞰广场、小镇与海湾"); Meta.add("view", "主楼露台", .5, 90, p.wz(0, -3) + .5, 0, "正对出生圆亭与海湾");
     }

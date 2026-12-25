@@ -9,7 +9,7 @@ final class SeaWheel {
     static final String[] CAB = {"red", "orange", "yellow", "lime", "cyan", "blue", "light_blue", "purple", "magenta", "pink", "yellow", "orange"};
 
     static void build(G g, Terrain t) {
-        Pen w = SeaKit.world(g).at(CX, 0, CZ); deck(g, w); podium(w); wheel(w); frame(w); for (int x = 5; x <= 8; x++) g.h[G.col(x, CZ - 8)] = DECK; Board.gate(g, 7, CZ - 8, "north", "摩天轮"); // 地名牌立在台座北阶东侧
+        Pen w = SeaKit.world(g).at(CX, 0, CZ); deck(g, w); podium(w); wheel(w); frame(w); for (int x = 5; x <= 8; x++) g.h[G.col(x, CZ - 8)] = DECK; Board.medal(g, 8, CZ - 8, "north", "海滨", 1, "摩天轮"); // 圆章立在台座北阶东侧
         Meta.add("poi", "摩天轮", CX + .5, FLOOR + 1, CZ + .5, 180, "栈桥尽头的观景摩天轮，最低处的轿厢可以走进去"); Meta.add("view", "栈桥尽头观海台", CX + .5, DECK + 1, CZ + 10.5, 0, "面向外海群岛");
     }
 

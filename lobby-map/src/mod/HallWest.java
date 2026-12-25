@@ -41,5 +41,5 @@ final class HallWest {
         // 《岛屿指南》讲台立在问讯台正面两侧
         Pen p = q.flip(); for (int s = -1; s <= 1; s += 2) { p.set(3 * s, 1, Hall.SZ + 3, "lectern[facing=south,has_book=true]"); p.nbt(3 * s, 1, Hall.SZ + 3, Guidebook.lectern()); p.set(3 * s, 2, Hall.SZ + 3, "air"); }
     }
-    static void names(Pen q) { Board.plate(q, 16, -27, 16, -23, F2 - 1, "west", "↑ 海岛沙盘"); Board.plate(q, 16, -27, 16, -23, F2 + 6, "west", "海岛沙盘"); }
+    static void names(Pen q) { Board.wall(q, 16, -27, 16, -23, F2 - 1, "west", "厅室", "↑ 海岛沙盘", 5, 1); Board.wall(q, 16, -27, 16, -23, F2 + 6, "west", "厅室", "海岛沙盘", 5, 1); }
 }

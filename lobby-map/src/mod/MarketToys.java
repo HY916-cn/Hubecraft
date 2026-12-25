@@ -35,7 +35,7 @@ final class MarketToys {
         // 上层绿积木与圆窗、四色小窗、山墙星星
         p.fill(-2, 6, 0, 2, 10, 1, "lime_concrete"); p.fill(-1, 7, 1, 1, 9, 1, "glass_pane"); p.fill(-1, 7, 0, 1, 9, 0, "air"); for (int s : new int[]{-1, 1}) { String f = s < 0 ? "west" : "east"; p.set(s, 7, 1, "lime_concrete_stairs[facing=" + f + "]"); p.set(s, 9, 1, "lime_concrete_stairs[facing=" + f + ",half=top]"); String[] q = {"red", "yellow", "light_blue", "orange"}; for (int i = 0; i < 4; i++) p.set(s * (3 + i % 2), 7 + i / 2, 0, q[i] + "_stained_glass"); }
         for (int[] c : new int[][]{{0, 12}, {-1, 12}, {1, 12}, {0, 13}, {0, 11}}) p.set(c[0], c[1], 0, "yellow_concrete");
-        Board.plate(p, -1, 2, 1, 2, 4, "south", "玩具店");
+        Board.at(p.g, 104, 77, 49, "west", "招牌", "玩具店", 3, 2);
         // 门边棒棒糖灯，灯头低于门牌
         for (int s : new int[]{-1, 1}) { p.set(s * 2, 0, 2, "smooth_quartz"); p.set(s * 2, 1, 2, "end_rod[facing=up]"); p.set(s * 2, 2, 2, "pearlescent_froglight"); }
     }

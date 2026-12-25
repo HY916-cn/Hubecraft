@@ -9,10 +9,12 @@ final class TransitHarbor {
     static Line l; static Deck d;
 
     static void build(Terrain t) {
-        l = new Line(t, 109.6, 91.9, 1); d = new Deck(Y); openSide(l, -14.4, 12.7, Y); house(); deck(); stairs(); canopy(l, -11, 5.2, 7.4, 8.7, Y, Kit.TEAL, TC, "sandstone_wall", CU, new int[]{97, 92}, new int[]{103, 96}, new int[]{109, 100}); signs(); d.rail("iron_bars", TC, 5); map(100, Y, 96, "north", 1, "spruce", "iron_bars");
+        l = new Line(t, 109.6, 91.9, 1); d = new Deck(Y); openSide(l, -14.4, 12.7, Y); house(); deck(); stairs(); canopy(l, -11, 5.2, 7.4, 8.7, Y, Kit.TEAL, TC, "sandstone_wall", CU, new int[]{97, 92}, new int[]{103, 96}, new int[]{109, 100}); signs(); d.rail("iron_bars", TC, 5); panel(100, Y, 96, "north", 1, false, "港湾|灯塔", null); for (int v = 1; v <= 2; v++) { guard(98, Y + v, 96, 102, 96); guard(111, Y + v, 103, 115, 103); }
         l.meta(1, 6.9, Y + 1, "站台在行进方向右侧，台面 y=76，长 25 格");
     }
 
+    /** 展板背后临空处以屏障方块挡脚，图画不受遮挡。 */
+    static void guard(int x1, int y, int z1, int x2, int z2) { for (int x = x1; x <= x2; x++) for (int z = z1; z <= z2; z++) g.set(x, y, z, "barrier"); }
     // ---------- 站台与门拱 ----------
     /** 北梯上方的开口；梯脚两格净高足够，仍铺台面。 */
     static boolean stairB(int x, int z) { return x >= 98 && x <= 103 && z >= 97; }
@@ -60,7 +62,7 @@ final class TransitHarbor {
     /** 小径铺面，与两头的花园小径同料。 */
     static void walk(int x, int z, boolean mid) { if (road(x, z)) return; grade(x, z, 67, mid ? "~packed_mud*4|mud_bricks*3" : "~mossy_cobblestone*2|cobblestone"); g.mark(x, z, G.ROAD); }
     static void signs() {
-        // 街道上方的望海口：长椅背后立面向轨道的站名门架
-        Pen a = Pen.site(g, 113, 0, 103, "north"); Kit.bench(a, -1, 77, 1, 3, "south", "spruce"); portal(a, 0, Y, 1, 1);
+        // 街道上方的望海口：面向轨道的站名门架，门架下为海岛地图
+        Pen a = Pen.site(g, 113, 0, 103, "north"); portal(a, 0, Y, 1, 1); for (int s = -2; s <= 2; s += 4) { a.set(s, Y + 4, 0, "air"); a.set(s, Y + 4, 2, "light[level=12]"); } Board.both(g, a.wx(-2, 1), Y + 1, a.wz(-2, 1), "north", "海岛地图", TransitKit.NAME[1], "站背", "摩天轮|集市小镇", 5, 4);
     }
 }

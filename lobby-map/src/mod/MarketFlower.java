@@ -46,7 +46,7 @@ final class MarketFlower {
     static void front(Pen p) {
         // 入口：三开间门洞，石英门楣上挂门牌，牌上一道条纹篷
         p.clear(1, 1, 0, 3, 3, 0); p.fill(0, 4, 0, 4, 4, 0, Q); for (int x : new int[]{0, 4}) p.fill(x, 1, 0, x, 3, 0, Q); p.fill(1, 0, 0, 3, 0, 0, "smooth_quartz");
-        Board.plate(p, 1, 1, 3, 1, 4, "south", "花店");
+        Board.at(p.g, 52, 83, 5, "south", "招牌", "花店", 5, 1);
         // 二层长窗；山墙圆窗与花环
         Kit.window(p, 1, 6, 0, 3, 2, "waxed_oxidized_copper", true, W); p.fill(1, 8, 0, 3, 8, 0, Q); p.fill(0, 5, 0, 4, 5, 0, Q); Kit.awning(p, 0, 4, 5, 0, 2, "pink", "white");
         p.set(2, 10, 0, "glass"); p.set(2, 10, -1, "ochre_froglight"); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (a != 0 || b != 0) p.set(2 + a, 10 + b, 1, a != 0 && b == -1 ? "cherry_leaves" : b == 1 && a != 0 ? "azalea_leaves" : "flowering_azalea_leaves");

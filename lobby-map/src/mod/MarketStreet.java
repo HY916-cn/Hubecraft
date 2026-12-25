@@ -21,7 +21,7 @@ final class MarketStreet {
     /** 街口门架：双层木梁朝广场一面挂地名牌，朝街一面挂四面彩旗，梁下净高四格。 */
     static void entry(Pen w) {
         MarketKit.ground(w.g, 45, 13, 79, PAVE); for (int z : new int[]{5, 13}) { w.set(45, 80, z, BASE); w.fill(45, 81, z, 45, 85, z, LOG); w.mark(45, z, G.KEEP); } w.fill(45, 84, 6, 45, 85, 12, "dark_oak_planks"); w.fill(45, 86, 4, 45, 86, 14, LOG + "[axis=z]"); w.fill(45, 87, 4, 45, 87, 14, "dark_oak_slab"); for (int z : new int[]{4, 14}) MarketKit.lantern(w, 45, 85, z);
-        Board.gate(w, 44, 6, 44, 12, 84, "west", "集市小镇"); int n = 0; for (int z = 6; z <= 12; z += 2) Txt.banner(w, 46, 85, z, "east", FLAG[n], "triangle_bottom:" + FLAG[(n++ + 3) % 6]);
+        Board.wall(w, 44, 6, 44, 12, 84, "west", "街区", "集市小镇", 7, 2); int n = 0; for (int z = 6; z <= 12; z += 2) Txt.banner(w, 46, 85, z, "east", FLAG[n], "triangle_bottom:" + FLAG[(n++ + 3) % 6]);
     }
 
     /** 灯串：自起点沿 x 或 z 方向 n 格，纸灯与彩旗相间；两端由调用者保证接在实心方块上。 */

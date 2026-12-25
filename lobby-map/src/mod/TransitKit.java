@@ -66,15 +66,14 @@ final class TransitKit {
     /** 圆拱洞：中心 c、洞底 y、半宽 hw、直边高 h，拱圈与边框为 ring；fill 为洞内材料。 */
     static void arch(Pen q, int c, int y, int z, int hw, int h, String fill, String ring) { for (int x = -hw - 1; x <= hw + 1; x++) for (int v = 0; v <= h + hw + 1; v++) { double d = v < h ? Math.abs(x) : Math.hypot(x, v - h + .3); if (d <= hw + .45) q.set(c + x, y + v, z, fill); else if (d <= hw + 1.45 && ring != null) q.set(c + x, y + v, z, ring); } }
     // ---------- 标识 ----------
-    /** 站名牌：全岛统一的地名牌，挂在两格高的石英横梁正面，横梁两端各多出一格。(x,z) 为牌面一层的正中，正面 +Z；y 为牌的下沿。 */
-    static void sign(Pen p, int x, int y, int z, int i) { int h = half(i); p.fill(x - h - 1, y, z - 1, x + h + 1, y + 1, z - 1, "smooth_quartz"); Board.gate(p, x - h, z, x + h, z, y, "south", NAME[i]); }
+    /** 站名牌：挂在两格高的石英横梁正面，横梁两端各多出一格。(x,z) 为牌面一层的正中，正面 +Z；y 为牌的下沿。 */
+    static void sign(Pen p, int x, int y, int z, int i) { int h = half(i); p.fill(x - h - 1, y, z - 1, x + h + 1, y + 1, z - 1, "smooth_quartz"); Board.wall(p, x - h, z, x + h, z, y, "south", "站名", NAME[i], 2 * h + 1, 2); }
     static int half(int i) { return NAME[i].length() > 4 ? 3 : 2; }
     /** 站名门架：两根石英柱托起站名牌，铜板压顶，梁下净空四格，柱内侧各悬一盏灯。(x,z) 为牌面一层的正中，y 为地面。 */
     static void portal(Pen p, int x, int y, int z, int i) { int h = half(i) + 1; for (int s = -1; s <= 1; s += 2) { int c = x + h * s, v = y; while (p.air(c, v, z - 1)) v--; p.fill(c, v + 1, z - 1, c, y + 4, z - 1, "quartz_pillar"); p.set(c, v + 1, z - 1, "chiseled_quartz_block"); } sign(p, x, y + 5, z, i); for (int a = -h - 1; a <= h + 1; a++) p.set(x + a, y + 7, z - 1, CU + "_slab[type=bottom]"); for (int s = -1; s <= 1; s += 2) p.set(x + (h - 1) * s, y + 4, z - 1, LAMP + "[hanging=true]"); }
-    /** 线路图：立在站台后沿、面向轨道，两根钢柱之间放一张长椅。(x,z) 为柱排正中，y 为台面；arm 为钢柱所在两格的栏杆，无需栏杆时为 null。 */
-    static void map(int x, int y, int z, String f, int i, String wood, String arm) {
-        Pen p = Pen.site(g, x, y, z, f).clear(-2, 1, 0, 2, 4, 0); float[] h = new float[5]; for (int a = -2; a <= 2; a++) { int c = G.col(p.wx(a, 0), p.wz(a, 0)); h[a + 2] = g.h[c]; g.h[c] = y; }
-        Board.route(g, x, z, f, NAME[i]); for (int a = -2; a <= 2; a++) g.h[G.col(p.wx(a, 0), p.wz(a, 0))] = h[a + 2]; Kit.bench(p, -1, 1, 0, 3, "south", wood); if (arm != null) for (int s = -2; s <= 2; s += 4) p.set(s, 1, 0, arm);
+    /** 站台展板：双面，正面朝站台，chart 为真时是完整的海岛地图（5×4），否则为环岛铁路线路图（5×3）；背面两张海报，名称以竖线分隔。(x,z) 为展板正中、牌前一格，y 为台面。海岛地图落地，便于近看；线路图高出一格，下方一张长椅，wood 为木料，不设时线路图同样落地。 */
+    static void panel(int x, int y, int z, String f, int i, boolean chart, String posters, String wood) {
+        int h = chart ? 4 : 3, up = wood == null ? 1 : 2; Pen p = Pen.site(g, x, y, z, f).clear(-2, up, -1, 2, h + up - 1, 0); if (wood != null) Kit.bench(p, -1, 1, 0, 3, "south", wood); Board.stand(g, p.wx(-2, -1), y + 1, p.wz(-2, -1), f, y + up, chart ? "海岛地图" : "线路图", NAME[i], "站背", posters, 5, h);
     }
     /** 站钟：直径 5 的发光圆盘，细指针指向 3 点整。 */
     static void clock(Pen p, int x, int y, int z) {

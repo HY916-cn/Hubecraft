@@ -32,7 +32,7 @@ public final class Balloon {
         TransitBalloon.kiosk(Pen.site(g, 177, y, -122, "east"), "red", "white", PATH); lane(185, -122, 185, -118, 3.4, PATH); lane(181.5, -122, 185, -121, 2.4, PATH);
         Pen q = new Pen(g, 0, 0, 0); for (int x = 174; x <= 181; x++) for (int z = -118; z <= -109; z++) { if (Math.hypot(x - dx, z - dz) <= 10.5) continue; g.set(x, y, z, "~spruce_planks*3|stripped_spruce_wood"); g.mark(x, z, G.BUILD); boolean ex = x == 174 || x == 181, ez = z == -118 || z == -109; if (!ex && !ez || x == 181 && Math.abs(z - dz) <= 3) continue; boolean post = ex && ez || (x + z & 3) == 0; g.set(x, y + 1, z, post ? "stripped_spruce_log" : "spruce_fence"); if (post) g.set(x, y + 2, z, ex && ez ? LAMP : "spruce_slab[type=bottom]"); }
         Kit.bench(q, 175, y + 1, -115, 3, "east", "spruce"); q.fill(177, y + 1, -115, 181, y + 1, -113, "red_carpet");
-        Kit.lamp(q, 181, y + 1, -124, 2); Board.gate(g, 189, -127, "west", "热气球"); TransitBalloon.sock(204, y, -119);
+        Kit.lamp(q, 181, y + 1, -124, 2); Board.medal(g, 189, -128, "west", "山林", 1, "热气球"); TransitBalloon.sock(204, y, -119);
         TransitBalloon.rim(188, -118, 16.9, y, 3, "spruce_fence"); Kit.bench(q, 185, y + 1, -104, 4, "south", "spruce"); Kit.bench(q, 176, y + 1, -106, 2, "south", "spruce"); for (int[] c : new int[][]{{182, -105}, {191, -103}}) { g.set(c[0], y + 1, c[1], "polished_andesite"); g.set(c[0], y + 2, c[1], "flowering_azalea_leaves"); g.mark(c[0], c[1], G.BUILD); }
     }
 
@@ -41,7 +41,7 @@ public final class Balloon {
         int cx = -209, cz = 147, y = 88; for (int x = -223; x <= -189; x++) for (int z = 125; z <= 160; z++) if (Math.hypot(x + 206, z - 142) <= 16.5 && !road(x, z)) { g.set(x, g.hi(x, z), z, "grass_block"); g.mark(x, z, G.KEEP); }
         for (int x = -11; x <= 11; x++) for (int z = -11; z <= 11; z++) { double d = Math.hypot(x, z); int wx = cx + x, wz = cz + z; if (d > 10.4 || road(wx, wz)) continue; if (g.hi(wx, wz) != y) grade(wx, wz, y, "grass_block"); double a = Math.atan2(z, x) / Math.PI * 4; boolean lit = Math.abs(a - Math.round(a)) * Math.PI / 4 * d < .55; g.set(wx, y, wz, d <= 2.9 ? "smooth_stone" : d > 4.3 && d <= 5.4 ? "white_concrete" : d > 8.3 && d <= 9.4 ? lit ? "ochre_froglight" : "orange_concrete" : "grass_block"); g.mark(wx, wz, G.BUILD); }
         TransitBalloon.balloon(cx, y + 1, cz, 8.3, 9, "north", "orange_wool", "cyan_wool", "white_wool", "light_blue_wool", "lime_wool", "cyan_wool", "white_wool", "light_blue_wool", "lime_wool", "cyan_wool", "white_wool", "light_blue_wool", "lime_wool"); TransitBalloon.moor(cx, y + 1, cz, "north");
-        cabin(Pen.site(g, -212, y, 133, "east")); picnic(y); Pen q = new Pen(g, 0, 0, 0); lane(-206, 138, -211, 133, 1.6, SAND); lane(-204, 139, -208.6, 143.6, 1.6, SAND, 0); Kit.lamp(q, -219, y + 1, 140, 0); Board.gate(g, -201, 143, "north", "热气球"); TransitBalloon.sock(-219, y, 155);
+        cabin(Pen.site(g, -212, y, 133, "east")); picnic(y); Pen q = new Pen(g, 0, 0, 0); lane(-206, 138, -211, 133, 1.6, SAND); lane(-204, 139, -208.6, 143.6, 1.6, SAND, 0); Kit.lamp(q, -219, y + 1, 140, 0); Board.medal(g, -200, 143, "north", "山林", 1, "热气球"); TransitBalloon.sock(-219, y, 155);
     }
     /** 接待小木屋：山墙朝路，三扇窗内是亮灯的登记台与物品架。 */
     static void cabin(Pen p) {

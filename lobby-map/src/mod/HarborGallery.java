@@ -29,7 +29,7 @@ final class HarborGallery {
         p.fill(-3, 1, 0, 3, 4, 0, "glass_pane"); for (int s : new int[]{-1, 1}) { p.fill(s * 4, 1, 0, s * 4, 5, 0, "smooth_quartz"); p.fill(s * 2, 1, 0, s * 2, 4, 0, "stripped_birch_wood"); p.set(s * 3, 1, 0, "smooth_quartz"); }
         String[] tl = {"light_blue", "white", "blue", "white"}, fc = {"north", "east", "south", "west"}; for (int x = -4; x <= 4; x++) p.set(x, 5, 0, tl[Math.floorMod(x, 4)] + "_glazed_terracotta[facing=" + fc[Math.floorMod(x, 4)] + "]");
         p.clear(-1, 1, 0, 1, 3, 0); p.fill(-1, 4, 0, 1, 4, 0, "stripped_birch_wood[axis=x]"); for (int j = 0; j < 2; j++) { String h = j == 0 ? "lower" : "upper"; p.set(-1, 1 + j, 0, "birch_door[facing=north,half=" + h + ",hinge=left,open=true]"); p.set(1, 1 + j, 0, "birch_door[facing=north,half=" + h + ",hinge=right,open=true]"); }
-        for (int x = -2; x <= 2; x++) p.set(x, 4, 1, "smooth_quartz_slab[type=top]"); for (int s : new int[]{-2, 2}) p.set(s, 3, 1, "lantern[hanging=true]"); p.fill(-2, 5, 1, 2, 6, 1, "smooth_quartz"); Board.gate(p, -1, 2, 1, 2, 5, "south", "画廊");
+        for (int x = -2; x <= 2; x++) p.set(x, 4, 1, "smooth_quartz_slab[type=top]"); for (int s : new int[]{-2, 2}) p.set(s, 3, 1, "lantern[hanging=true]"); p.fill(-2, 5, 1, 2, 6, 1, "smooth_quartz"); Board.at(p.g, 130, 86, 25, "east", "招牌", "画廊", 5, 3);
     }
 
     /** 左右墙各一幅 4×4，正墙一幅 3×3，画上方嵌铜灯。 */

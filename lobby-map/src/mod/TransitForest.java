@@ -55,8 +55,8 @@ final class TransitForest {
         for (int s = -1; s <= 1; s += 2) q.set(s, 10, 1, "air");
     }
     static void signs() {
-        map(-149, Y, -4, "west", 4, "spruce", null); portal(Pen.site(g, -152, 0, -28, "north"), 0, 81, 1, 4); g.mark(-149, -42, G.KEEP); // 站名门架立在北端坡道口，门前不长树
-        for (int z = -27; z <= -22; z++) g.set(-148, Y, z, MOSS); // 站台通往瞭望塔
+        panel(-149, Y, -4, "west", 4, false, "树篱迷宫|酒庄", "spruce"); panel(-149, Y, -25, "west", 4, true, "森林营地|瀑布跑酷", null); portal(Pen.site(g, -152, 0, -28, "north"), 0, 81, 1, 4); g.mark(-149, -42, G.KEEP); // 站名门架立在北端坡道口，门前不长树
+        for (int z = -27; z <= -22; z++) g.set(-148, Y, z, MOSS); for (int x = -147; x <= -143; x++) { grade(x, -22, Y, MOSS); for (int y = Y + 1; y <= Y + 3; y++) g.set(x, y, -22, G.AIR); } // 站台自展板南侧通往瞭望塔
         for (int x = -153; x <= -150; x++) g.set(x, Y + 1, -2, x == -153 ? "mossy_cobblestone_wall" : "spruce_fence"); g.set(-153, Y + 2, -2, LAMP);
         for (int[] q : new int[][]{{-137, -20}, {-141, -3}, {-146, 1}}) if ((g.occ(q[0], q[1]) & (G.ROAD | G.RAIL)) == 0) Flora.pine(g, q[0], g.hi(q[0], q[1]), q[1], 12 + G.hash(q[0], 1, q[1], 82) % 5);
         // 轨道对面的林间空地：低矮花草与三盏灯，站台上望得见河谷

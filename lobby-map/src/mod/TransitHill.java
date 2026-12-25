@@ -62,7 +62,7 @@ final class TransitHill {
         for (int z = -35; z <= -33; z++) for (int x = 163; x <= 168; x++) if (l.o(x, z) > 3.6) { if (l.clear(x, z)) grade(x, z, 80, PATH); else flush(l, x, z); g.mark(x, z, G.ROAD); }
     }
     static void signs() {
-        map(168, Y, MZ, "west", 2, "spruce", null); g.set(168, g.hi(168, -36) + 1, -36, "cobblestone_wall"); g.set(168, g.hi(168, -36) + 2, -36, LAMP);
+        panel(168, Y, MZ, "west", 2, true, "酒庄|集市小镇", null); panel(165, Y, -60, "south", 2, false, "热气球|森林营地", null); g.set(168, g.hi(168, -36) + 1, -36, "cobblestone_wall"); g.set(168, g.hi(168, -36) + 2, -36, LAMP);
         // 进站口：站名门架横跨轨旁步道，过门右转即过轨；门前沿途留空，不长树
         portal(Pen.site(g, 150, 0, -32, "south"), 0, 82, 1, 2); for (int z : new int[]{-28, -22, -16}) g.mark(153, z, G.KEEP);
         // 门架自带灯，撤去紧挨着门架与道口标志的三盏街灯，来路上一眼看见站名

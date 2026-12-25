@@ -34,8 +34,8 @@ final class TransitGarden {
     static void wing(int s) {
         for (int i = 5; i <= 12; i++) { int x = CX + s * i; for (int z : new int[]{-124, -120}) { g.set(x, 87, z, BEAM); if (i == 6 || i == 12) { g.set(x, Y + 1, z, Q); for (int y = 85; y <= 86; y++) g.set(x, y, z, "pale_oak_fence"); } } if (i % 2 == 0) for (int z = -125; z <= -119; z++) g.set(x, 88, z, "pale_oak_slab[type=bottom]"); for (int z = -124; z <= -119; z++) if (g.air(x, 88, z) && G.rnd(x, 88, z, 71) < .62) g.set(x, 88, z, BLOOM); if (G.rnd(x, 87, -120, 72) < .55) g.set(x, 87, -119, BLOOM); if ((s < 0 || i > 10) && G.rnd(x, 86, -120, 73) < .25) g.set(x, 86, -119, BLOOM); }
         for (int i = 6; i <= 10; i += 4) g.set(CX + s * i, 87, -122, LAMP + "[hanging=true]"); for (int z = -123; z <= -121; z++) g.set(CX + s * 12, 87, z, "stripped_pale_oak_log[axis=z]");
-        // 藤架南排：两柱之间西翼为线路图与长椅，东翼为长椅；台面补到花台边，北侧三格留给横路
-        for (int i = 5; i <= 14; i++) { g.set(CX + s * i, 82, -120, "stone_bricks"); g.set(CX + s * i, Y, -120, Q); } if (s < 0) map(CX - 9, Y, -120, "north", 3, "pale_oak", null); else Kit.bench(Pen.site(g, CX + 9, Y, -120, "north"), -1, 1, 0, 3, "south", "pale_oak");
+        // 藤架南排：两柱之间以木板为底，西翼为线路图，东翼为海岛地图；台面补到花台边，北侧三格留给横路
+        for (int i = 5; i <= 14; i++) { g.set(CX + s * i, 82, -120, "stone_bricks"); g.set(CX + s * i, Y, -120, Q); } for (int i = 7; i <= 11; i++) { int x = CX + s * i; for (int y = 84; y <= (s < 0 ? 86 : 87); y++) g.set(x, y, -120, "pale_oak_planks"); for (int y = 85; y <= 87; y++) g.set(x, y, -119, G.AIR); } Board.at(g, CX + 9 * s + 2, 84, -121, "north", s < 0 ? "线路图" : "海岛地图", NAME[3], 5, s < 0 ? 3 : 4); Kit.bench(Pen.site(g, CX + 14 * s, Y, -121, "north"), 0, 1, 0, 1, "south", "pale_oak");
     }
     static void bed(int x, int z, String mix, double fill) { int h = g.hi(x, z); g.set(x, h, z, "grass_block"); g.mark(x, z, G.BUILD); if (G.rnd(x, 5, z, 74) > fill) { g.set(x, h + 1, z, "~pink_tulip|white_tulip|allium|oxeye_daisy"); return; } String[] k = mix.split("\\|"); String f = k[G.hash(x, h, z, 76) % k.length]; g.set(x, h + 1, z, f + "[half=lower]"); g.set(x, h + 2, z, f + "[half=upper]"); }
     static void beds() {

@@ -39,7 +39,7 @@ final class HarborClock {
         p.fill(-3, F, -6, 3, F, 0, TR); p.fill(-2, F, -5, 2, F, -1, "stripped_birch_wood"); for (int x : new int[]{-2, 2}) { p.set(x, 4, -6, TR + "_stairs[facing=" + (x < 0 ? "west" : "east") + ",half=top]"); } for (int x : new int[]{-3, 3}) { p.set(x, 4, -2, TR + "_stairs[facing=south,half=top]"); p.set(x, 4, -5, TR + "_stairs[facing=north,half=top]"); }
         for (int x : new int[]{-1, 1}) for (int z : new int[]{-2, -4}) p.set(x, F, z, "ochre_froglight");
         // 正门拱：净高三格，铜门楣上挂门牌
-        p.fill(-2, 4, 0, 2, 4, 0, CU); for (int s : new int[]{-1, 1}) { p.fill(s * 2, 1, 0, s * 2, 3, 0, CU); p.set(s, 3, 0, CU + "_stairs[facing=" + (s < 0 ? "west" : "east") + ",half=top]"); } Board.plate(p, -1, 1, 1, 1, 4, "south", "游戏厅"); p.set(0, 0, 0, TR); p.set(-1, 0, 0, TR); p.set(1, 0, 0, TR);
+        p.fill(-2, 4, 0, 2, 4, 0, CU); for (int s : new int[]{-1, 1}) { p.fill(s * 2, 1, 0, s * 2, 3, 0, CU); p.set(s, 3, 0, CU + "_stairs[facing=" + (s < 0 ? "west" : "east") + ",half=top]"); } Board.at(p.g, 118, 74, 78, "west", "招牌", "游戏厅", 5, 1); p.set(0, 0, 0, TR); p.set(-1, 0, 0, TR); p.set(1, 0, 0, TR);
         // 筒身
         p.walls(-3, F + 1, -6, 3, R, 0, TW); Kit.quoins(p, -3, -6, 3, 0, F + 1, R - 1, TC); for (int y : new int[]{11, R - 1}) p.walls(-3, y, -6, 3, y, 0, TR); p.ring(-3, 12, -6, 3, 0, CU);
         // 正面高拱窗与两侧窄窗

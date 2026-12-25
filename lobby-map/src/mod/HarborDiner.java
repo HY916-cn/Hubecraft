@@ -26,7 +26,7 @@ final class HarborDiner {
         // 左窗、对开门、右窗与水族箱橱窗
         p.fill(-4, 2, 0, -2, 3, 0, "glass_pane"); p.fill(1, 2, 0, 1, 3, 0, "glass_pane"); p.fill(2, 1, 0, 2, 4, 0, POST); p.fill(3, 2, 0, 4, 4, 0, "glass"); p.fill(3, 1, 0, 4, 1, 0, "dark_prismarine");
         p.clear(-1, 1, 0, 0, 3, 0); Kit.door(p, -1, 1, 0, 2, "spruce", true); p.fill(-1, 3, 0, 0, 3, 0, "spruce_slab[type=top]");
-        for (int x = -5; x <= 5; x++) { String c = (x & 1) == 0 ? "blue" : "white"; p.set(x, 5, 1, c + "_wool_slab[type=top]"); p.set(x, 5, 2, c + "_wool_slab[type=bottom]"); } p.fill(-5, 6, 1, 5, 6, 1, Kit.TEAL.slab("bottom")); Board.plate(p, -1, 1, 0, 1, 4, "south", "海鲜餐厅");
+        for (int x = -5; x <= 5; x++) { String c = (x & 1) == 0 ? "blue" : "white"; p.set(x, 5, 1, c + "_wool_slab[type=top]"); p.set(x, 5, 2, c + "_wool_slab[type=bottom]"); } p.fill(-5, 6, 1, 5, 6, 1, Kit.TEAL.slab("bottom")); Board.at(p.g, 58, 71, 112, "south", "招牌", "海鲜餐厅", 6, 1);
         for (int x : new int[]{-5, 5}) Kit.sconce(p, x, 4, 0, "lantern");
     }
 

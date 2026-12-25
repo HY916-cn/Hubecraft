@@ -20,9 +20,9 @@ final class WildCamp {
         double[][] q = new double[p.length / 2][]; for (int i = 0; i < q.length; i++) q[i] = new double[]{p[2 * i], p[2 * i + 1]}; Spline s = new Spline(q, false);
         for (int x = -223; x <= -196; x++) for (int z = -36; z <= -16; z++) { double d = Falls.near(s, x, z); if (d > 1.3 || g.hi(x, z) != Y || Math.hypot(x - CX, z - CZ) < RING - .6 || (g.occ(x, z) & (G.BUILD | G.ROAD)) != 0) continue; WildKit.lay(g, x, z, Y, "packed_mud", ""); g.mark(x, z, G.ROAD); }
     }
-    /** 营门：两根原木柱托一道横梁，正对小径，梁上挂门牌，两端悬灯。 */
+    /** 营门：两根原木柱托一道横梁，正对小径，梁正中两面各挂一枚圆章，两端悬灯。 */
     static void gate(Pen w) {
-        for (int z : new int[]{-21, -15}) { w.set(-195, Y + 1, z, "mossy_cobblestone"); w.fill(-195, Y + 2, z, -195, Y + 3, z, "stripped_spruce_log"); w.mark(-195, z, G.KEEP); } for (int z = -22; z <= -14; z++) w.set(-195, Y + 4, z, "stripped_spruce_log[axis=z]"); for (int z : new int[]{-22, -14}) w.set(-195, Y + 3, z, "lantern[hanging=true]"); Board.plate(w, -194, -20, -194, -16, Y + 4, "east", "森林营地"); WildKit.post(w, -189, w.g.hi(-189, -13) + 1, -13, 3, "north");
+        for (int z : new int[]{-21, -15}) { w.set(-195, Y + 1, z, "mossy_cobblestone"); w.fill(-195, Y + 2, z, -195, Y + 3, z, "stripped_spruce_log"); w.mark(-195, z, G.KEEP); } for (int z = -22; z <= -14; z++) w.set(-195, Y + 4, z, "stripped_spruce_log[axis=z]"); for (int z : new int[]{-22, -14}) w.set(-195, Y + 3, z, "lantern[hanging=true]"); Board.wall(w, -194, -20, -194, -16, Y + 3, "east", "圆章", "森林营地", 3, 3); Board.wall(w, -196, -20, -196, -16, Y + 3, "west", "圆章", "森林营地", 3, 3); WildKit.post(w, -189, w.g.hi(-189, -13) + 1, -13, 3, "north");
     }
     static void fire(Pen w) {
         for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) { double d = Math.hypot(x, z); if (d > 2.4) continue; w.set(CX + x, Y, CZ + z, "~cobblestone*3|andesite*2|mossy_cobblestone"); if (d > .9 && d < 1.6) w.set(CX + x, Y + 1, CZ + z, "cobblestone_slab*2|andesite_slab|mossy_cobblestone_slab"); } w.set(CX, Y, CZ, "hay_block"); w.set(CX, Y + 1, CZ, "campfire[lit=true,signal_fire=true]");

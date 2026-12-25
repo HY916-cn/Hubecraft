@@ -41,10 +41,10 @@ final class MarketCafe {
     }
 
     static void front(Pen p) {
-        for (int x : new int[]{-1, 3}) p.fill(x, 1, 0, x, 5, 0, T); p.clear(0, 1, 0, 2, 3, 0); p.fill(0, 4, 0, 2, 4, 0, D + "_planks"); MarketKit.openDoors(p, 0, 2, 1, 0, D); p.fill(0, 0, 0, 2, 0, 0, "polished_granite"); Board.plate(p, 0, 1, 2, 1, 4, "south", "咖啡馆");
+        for (int x : new int[]{-1, 3}) p.fill(x, 1, 0, x, 5, 0, T); p.clear(0, 1, 0, 2, 3, 0); p.fill(0, 4, 0, 2, 4, 0, D + "_planks"); MarketKit.openDoors(p, 0, 2, 1, 0, D); p.fill(0, 0, 0, 2, 0, 0, "polished_granite"); Board.at(p.g, 74, 82, 7, "south", "招牌", "咖啡馆", 5, 2);
         p.fill(4, 2, 0, 5, 3, 0, "glass_pane"); p.fill(4, 4, 0, 5, 4, 0, D + "_planks"); Kit.awning(p, 4, 6, 4, 0, 2, "orange", "white"); p.set(4, 1, 1, "azalea_leaves"); p.set(5, 1, 1, "flowering_azalea_leaves");
         // 屋檐上的大咖啡杯：杯中篝火冒出热气
-        for (int x = 0; x <= 2; x++) p.set(x, 5, 1, D + "_slab[type=top]"); for (int x = -1; x <= 3; x++) for (int z = -1; z <= 1; z++) p.set(x, 6, z, "smooth_quartz_slab");
+        for (int x = -1; x <= 3; x++) for (int z = -1; z <= 1; z++) p.set(x, 6, z, "smooth_quartz_slab");
         for (int x = 0; x <= 2; x++) for (int z = -1; z <= 1; z++) { if (x == 1 && z == 0) { p.set(x, 7, z, "waxed_oxidized_copper"); p.set(x, 8, z, "campfire"); p.set(x, 9, z, "brown_carpet"); continue; } String f = z == 1 ? "north" : z == -1 ? "south" : x == 0 ? "east" : "west"; p.set(x, 7, z, "waxed_oxidized_cut_copper_stairs[facing=" + f + ",half=top]"); p.set(x, 8, z, "smooth_quartz"); p.set(x, 9, z, "waxed_oxidized_copper"); }
         p.set(3, 9, 0, "waxed_oxidized_cut_copper_stairs[facing=east,half=top]"); p.set(3, 8, 0, "waxed_oxidized_cut_copper_stairs[facing=east]");
     }

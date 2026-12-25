@@ -60,11 +60,11 @@ public final class Parkour {
     static void check(Step s) {
         int cx = s.x1 + 1, cz = s.z1 + 1, y = s.y, n = s.check; put(cx, y, cz, "polished_andesite"); put(cx, y + 1, cz, "heavy_weighted_pressure_plate");
         switch (n) {
-            case 1 -> { for (int x = s.x1; x <= s.x2; x++) for (int k = -1; k <= 3; k++) put(x, y + k, s.z1 - 1, ROCK); put(cx, y + 4, s.z1 - 1, "lantern"); Board.number(w, cx, y + 2, s.z1, "south", n); }
-            case 2 -> { put(s.x2, y + 1, s.z1, "lantern"); Board.number(w, s.x1, y + 2, s.z1, "east", n); }
-            case 3 -> { put(s.x2, y + 1, s.z2, "lantern"); Board.number(w, s.x1, y + 2, s.z1, "east", n); }
-            case 4 -> { for (int z = s.z1; z <= s.z2; z++) for (int k = -1; k <= 3; k++) put(s.x2 + 1, y + k, z, ROCK); put(s.x2 + 1, y + 4, cz, "lantern"); Board.number(w, s.x2, y + 2, cz, "west", n); }
-            default -> { put(s.x1, y + 1, s.z2, "lantern"); put(-96, 111, -182, "lantern[hanging=true]"); Board.number(w, -96, 109, -182, "south", n); }
+            case 1 -> { for (int x = s.x1; x <= s.x2; x++) for (int k = -1; k <= 3; k++) put(x, y + k, s.z1 - 1, ROCK); put(cx, y + 4, s.z1 - 1, "lantern"); Board.wall(w, cx, s.z1, cx, s.z1, y + 2, "south", "段号", "" + n, 1, 1); }
+            case 2 -> { put(s.x2, y + 1, s.z1, "lantern"); Board.wall(w, s.x1, s.z1, s.x1, s.z1, y + 2, "east", "段号", "" + n, 1, 1); }
+            case 3 -> { put(s.x2, y + 1, s.z2, "lantern"); Board.wall(w, s.x1, s.z1, s.x1, s.z1, y + 2, "east", "段号", "" + n, 1, 1); }
+            case 4 -> { for (int z = s.z1; z <= s.z2; z++) for (int k = -1; k <= 3; k++) put(s.x2 + 1, y + k, z, ROCK); put(s.x2 + 1, y + 4, cz, "lantern"); Board.wall(w, s.x2, cz, s.x2, cz, y + 2, "west", "段号", "" + n, 1, 1); }
+            default -> { put(s.x1, y + 1, s.z2, "lantern"); put(-96, 111, -182, "lantern[hanging=true]"); Board.wall(w, -96, -182, -96, -182, 109, "south", "段号", "" + n, 1, 1); }
         }
         Meta.add("check", "跑酷检查点 " + n, cx + .5, y + 1, cz + .5, new double[]{90, 90, -90, 180, 180}[n - 1], "铁质压力板");
     }
@@ -85,11 +85,11 @@ public final class Parkour {
     }
 
     // ---------- 起点、山顶与步道 ----------
-    /** 潭边空地接一段伸向水面的栈台：两侧扶手引向尽头的起跳台，台角双灯正框住第一根树桩；地名牌立在栈台左侧，空地两侧长椅相对。 */
+    /** 潭边空地接一段伸向水面的栈台：两侧扶手引向尽头的起跳台，台角双灯正框住第一根树桩；圆章立在栈台左侧，空地两侧长椅相对。 */
     static void camp() {
         int cx = -83, cz = -149; for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) { int x = cx + dx, z = cz + dz; double r = Math.hypot(dx, dz * 1.1) + G.noise(x * .3, z * .3, 35) * .8; if (r > 6.2) continue; int hy = g.hi(x, z); for (int y = hy; y < 80; y++) put(x, y, z, "stone*3|andesite|mossy_cobblestone"); for (int y = 81; y <= Math.max(g.top(x, z), 86); y++) if (!g.air(x, y, z)) put(x, y, z, "air"); put(x, 80, z, r > 5.2 ? "~mossy_cobblestone*2|cobblestone|stone" : WildKit.TRAIL.full()); g.h[G.col(x, z)] = 80; g.mark(x, z, G.KEEP); }
         for (int x = -94; x <= -86; x++) for (int z = -154; z <= -150; z++) { boolean rail = z == -154 || z == -150, post = rail && (x == -94 || x == -90); if (rail && x > -89) continue; for (int y = 81; y <= 86; y++) if (!g.air(x, y, z)) put(x, y, z, "air"); if (post) for (int y = 79; y > 60 && !solid(x, y, z); y--) put(x, y, z, "stripped_spruce_log"); put(x, 80, z, rail ? "stripped_dark_oak_log[axis=x]" : x <= -92 ? "smooth_stone" : "~spruce_planks*4|stripped_spruce_wood"); if (rail) put(x, 81, z, "spruce_fence"); if (post) put(x, 82, z, "lantern"); g.h[G.col(x, z)] = 80; g.mark(x, z, G.KEEP); }
-        put(-93, 80, -152, "polished_andesite"); put(-93, 81, -152, "light_weighted_pressure_plate"); Board.gate(g, -89, -147, "east", "瀑布跑酷"); Kit.bench(w, -84, 81, -145, 3, "north", "spruce"); Kit.bench(w, -84, 81, -153, 3, "south", "spruce"); for (int z : new int[]{-152, -145}) { put(-79, 81, z, "mossy_cobblestone_wall"); put(-79, 82, z, "lantern"); }
+        put(-93, 80, -152, "polished_andesite"); put(-93, 81, -152, "light_weighted_pressure_plate"); Board.medal(g, -89, -146, "east", "山林", 1, "瀑布跑酷"); Kit.bench(w, -84, 81, -145, 3, "north", "spruce"); Kit.bench(w, -84, 81, -153, 3, "south", "spruce"); for (int z : new int[]{-152, -145}) { put(-79, 81, z, "mossy_cobblestone_wall"); put(-79, 82, z, "lantern"); }
     }
     static void top() {
         int Y = 123; for (int x = -103; x <= -93; x++) for (int z = -196; z <= -187; z++) { double r = Math.hypot((x + 98) / 5.4, (z + 191.5) / 4.8) + G.noise(x * .4, z * .4, 36) * .1; if (r > 1 || (g.occ(x, z) & G.WATER) != 0) continue; for (int y = g.hi(x, z); y < Y; y++) if (!solid(x, y, z)) put(x, y, z, ROCK); for (int y = Y + 1; y <= Math.max(g.top(x, z), Y + 6); y++) if (!g.air(x, y, z)) put(x, y, z, "air"); put(x, Y, z, r > .82 ? "~stone_bricks*2|mossy_stone_bricks|cobblestone" : (x + z) % 2 == 0 ? "stripped_spruce_wood" : "spruce_planks"); g.h[G.col(x, z)] = Y; g.mark(x, z, G.KEEP); }

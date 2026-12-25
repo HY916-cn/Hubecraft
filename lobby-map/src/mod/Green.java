@@ -23,11 +23,8 @@ public final class Green {
     static void put(int x, int y, int z, String s) { g.set(x, y, z, s); }
 
     // ---------- 视线 ----------
-    /** 已挂出的导视牌，每块为 {x1,y1,z1,x2,y2,z2,朝向}：自地图展示框读出，同一面上相邻的格合为一块。 */
-    static List<int[]> boards() {
-        List<int[]> l = new ArrayList<>(); for (String e : g.ents) { int i = e.indexOf("block_pos:[I;"); if (i < 0 || !e.contains("lobby_board")) continue; String[] p = e.substring(i + 13, e.indexOf(']', i)).split(","); int x = Integer.parseInt(p[0].trim()), y = Integer.parseInt(p[1].trim()), z = Integer.parseInt(p[2].trim()), f = e.charAt(e.indexOf("Facing:") + 7) - '0'; int[] b = l.isEmpty() ? null : l.get(l.size() - 1);
-            if (b != null && b[6] == f && (f < 4 ? b[2] == z && x >= b[0] - 1 && x <= b[3] + 1 : b[0] == x && z >= b[2] - 1 && z <= b[5] + 1) && y >= b[1] - 1 && y <= b[4] + 1) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.min(b[2], z); b[3] = Math.max(b[3], x); b[4] = Math.max(b[4], y); b[5] = Math.max(b[5], z); } else l.add(new int[]{x, y, z, x, y, z, f}); } return l;
-    }
+    /** 已登记的竖直牌面，每块为 {x1,y1,z1,x2,y2,z2,朝向}；朝向 2 北、3 南、4 西、5 东。 */
+    static List<int[]> boards() { List<int[]> l = new ArrayList<>(); for (Board.Placed b : Board.PLACED) { if (b.flat()) continue; int[] r = Board.right(b.f()); int x = b.x() + r[0] * (b.w() - 1), z = b.z() + r[1] * (b.w() - 1); l.add(new int[]{Math.min(b.x(), x), b.y(), Math.min(b.z(), z), Math.max(b.x(), x), b.y() + b.h() - 1, Math.max(b.z(), z), switch (b.f()) { case "north" -> 2; case "south" -> 3; case "west" -> 4; default -> 5; }}); } return l; }
     /** 立在 (x,z)、顶高 top、半宽 r 的物体是否挡住导视牌或观景点：导视牌自牌前 8、16、25 格平视，观景点看正前方 14 格，两侧都留余量。 */
     static boolean blocks(int x, int z, double top, double r) {
         for (int[] b : sign) { int nx = b[6] == 5 ? 1 : b[6] == 4 ? -1 : 0, nz = b[6] == 3 ? 1 : b[6] == 2 ? -1 : 0; double cx = (b[0] + b[3]) / 2.0, cz = (b[2] + b[5]) / 2.0, d = (x - cx) * nx + (z - cz) * nz, s = Math.abs((x - cx) * nz - (z - cz) * nx), half = (b[3] - b[0] + b[5] - b[2] + 1) / 2.0; if (d <= 0 || d > 25 || s > half + r + 2) continue;
