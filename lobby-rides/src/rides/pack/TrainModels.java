@@ -119,8 +119,8 @@ final class TrainModels {
         for (int s : LR) { int in = s > 0 ? 0 : 1; m.box(panel, s * (LOW - .13), FLOOR, b, s * (LOW - .06), BELT - .02, 4.07).only(in); m.box(white, s * (LOW - .13), BELT - .02, b, s * (LOW - .01), BELT - .003, NOSE - r - .1).only(3, in); } m.lit = 0;
         // 正中的大灯与两旁的红灯，都有黄铜灯圈
         lamp(m, 0, .295, .21, 0xfffffdf2, 0xfffbe39a, 15); for (int s : LR) lamp(m, s * .95, .165, .115, 0xffe8604f, 0xffb82a29, 9);
-        // 雨刮，底座在窗台上
-        for (int s : LR) { double x = s * .3, y = BELT + .03, f = NOSE - BACK; m.box(navy, x - .05, BELT - .01, f, x + .05, y + .04, f + .05).only(0, 1, 3, 4, 5); m.box(navy, x - .014, y, f + .02, x + .014, y + 1.02, f + .045).only(0, 1, 3, 4, 5).rot('z', s * -22.5, x, y, 0); }
+        // 雨刮停在窗下沿：底座在窗台上，短臂托着横放的胶条。只画朝外的面，坐在前排看不到
+        for (int s : LR) { double x = s * .2, y = BELT + .03, f = NOSE - BACK; m.box(navy, x - .045, BELT - .01, f, x + .045, y + .035, f + .036).only(5); m.box(navy, x, y - .014, f, x + s * .3, y + .014, f + .029).only(2, 5).rot('z', s * 22.5, x, y, 0); m.box(dark, s * .26, y + .1, f, s * .98, y + .13, f + .022).only(2, 5, s > 0 ? 1 : 0); }
         // 保险杠，下面的挡板接着侧裙的波浪
         m.box(brass, -1.02, .54, 4.16, 1.02, .71, 4.46); for (int s : LR) { m.box(brass, s * 1.0, .54, 4.158, s * 1.1, .71, 4.40); m.box(brass, s * 1.09, .56, 4.156, s * 1.15, .69, 4.36); m.box(navy, s * .62, .57, 3.9, s * .82, .68, 4.17); } m.box(wave(0), -1.12, .13, 4.2, 1.12, .55, 4.32).density(32).only(0, 1, 2, 4, 5);
         crest(m, TOP + .01, NOSE - BACK + .075);
