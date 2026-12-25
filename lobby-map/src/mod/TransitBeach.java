@@ -10,17 +10,16 @@ final class TransitBeach {
     static Line l; static Deck d;
 
     static void build(Terrain t) {
-        l = new Line(t, -124.7, 98.9, 1); d = new Deck(Y); openSide(l, -14.4, 12.6, Y); deck(); piles(); awning(); tower(); stairs(); furnish(); d.rail(RAIL, Q, 5); g.set(TX - 2, Y + 1, TZ + 1, "pale_oak_trapdoor[facing=east,open=true]"); for (int i = 0; i < 3; i++) g.set(-138 + i, Y + 1, 96 + i, RAIL); // 西段斜边的栏杆连成一线
-        for (int x = -117; x <= -116; x++) { g.set(x, 76, 108, "stone_bricks"); g.set(x, 77, 108, "stone_brick_wall"); } // 高架女儿墙接到站台端部
-        l.meta(5, 7, Y + 1, "站台在行进方向右侧，台面 y=77，长 25 格，轨面自西北向东南由 76.5 降至 75.5");
+        l = new Line(t, -124.7, 98.9, 1); d = new Deck(Y); openSide(l, -14.4, 12.6, Y); deck(); piles(); awning(); tower(); stairs(); furnish(); d.rail(RAIL, Q, 5); for (int[] c : new int[][]{{-138, 91}, {-116, 110}}) { g.set(c[0], Y + 1, c[1], Q); g.set(c[0], Y + 2, c[1], LAMP); } g.set(TX - 2, Y + 1, TZ + 1, "pale_oak_trapdoor[facing=east,open=true]"); for (int i = 0; i < 3; i++) g.set(-138 + i, Y + 1, 96 + i, RAIL); // 西段斜边的栏杆连成一线
+        l.meta(5, 7, Y + 1, "站台在行进方向右侧，台面 y=77，长 27 格，轨面自西北向东南由 76.5 降至 75.5");
     }
 
     /** 东南梯上段的开口。 */
     static boolean well(int x, int z) { return x >= -128 && x <= -125 && z >= 107; }
-    /** 台面外沿与梯口四周的石英收边；东段向外多出一格，放线路图与长椅。 */
-    static boolean edge(int x, int z) { return z == 110 || z == 109 && (x > -119 || x < -124) || well(x + 1, z) || well(x - 1, z) || well(x, z + 1); }
+    /** 台面外沿与梯口四周的石英收边；东段向外多出一格，放线路图与长椅，并让末节车厢的踏板有处落脚。 */
+    static boolean edge(int x, int z) { return z == 110 || z == 109 && (x > -117 || x < -124) || well(x + 1, z) || well(x - 1, z) || well(x, z + 1); }
     static void deck() {
-        for (int x = -146; x <= -108; x++) for (int z = 84; z <= 110; z++) { double s = l.s(x, z), o = l.o(x, z); if (o <= 2.6 || s < -13.6 || s > 12.6) continue; boolean strip = o <= 8.4 && s >= -12.6, land = x >= -136 && x <= -127 && z >= 99 && z <= 108 && s > -9, west = s <= -9.5 && x >= -140 && z >= 92 && z <= 96, bay = x >= -124 && x <= -119 && z == 110; if (!((strip || land || west) && z < 110 || bay)) continue;
+        for (int x = -146; x <= -108; x++) for (int z = 84; z <= 110; z++) { double s = l.s(x, z), o = l.o(x, z); if (o <= 2.6 || s < -13.6 || s > 13.2) continue; boolean strip = o <= 8.4 && x >= -140, land = x >= -136 && x <= -127 && z >= 99 && z <= 108 && s > -9, west = s <= -9.5 && x >= -140 && z >= 92 && z <= 96, bay = x >= -124 && x <= -116 && z == 110; if (!((strip || land || west) && z < 110 || bay)) continue;
             if (o <= 3.6) { if (o > 3.1) g.set(x, 75, z, "stone_bricks"); continue; } if (well(x, z)) continue; if (!l.clear(x, z)) { double k = l.deck(x, z); int v = (int) Math.floor(k); for (int y = 75; y <= 88; y++) g.set(x, y, z, y <= v ? "stone_bricks" : y == v + 1 && k > v ? "stone_brick_slab" : "air"); g.mark(x, z, G.BUILD); continue; } for (int y = 77; y <= 88; y++) g.set(x, y, z, G.AIR); if (!road(x, z)) g.mark(x, z, G.BUILD); if (!(x >= -124 && z >= 107)) g.set(x, 75, z, "stripped_birch_log[axis=x]"); g.set(x, 76, z, Q); d.add(x, z); g.set(x, Y, z, edge(x, z) ? Q : pave(l, x, z, DECK)); }
     }
     /** 白色立柱与斜撑，避开道路。 */

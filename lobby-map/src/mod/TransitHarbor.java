@@ -9,8 +9,8 @@ final class TransitHarbor {
     static Line l; static Deck d;
 
     static void build(Terrain t) {
-        l = new Line(t, 109.6, 91.9, 1); d = new Deck(Y); openSide(l, -14.4, 12.7, Y); house(); deck(); stairs(); canopy(l, -11, 5.2, 7.4, 8.7, Y, Kit.TEAL, TC, "sandstone_wall", CU, new int[]{97, 92}, new int[]{103, 96}, new int[]{109, 100}); signs(); d.rail("iron_bars", TC, 5); panel(100, Y, 96, "north", 1, false, "港湾|灯塔", null); for (int v = 1; v <= 2; v++) { guard(98, Y + v, 96, 102, 96); guard(111, Y + v, 103, 115, 103); }
-        l.meta(1, 6.9, Y + 1, "站台在行进方向右侧，台面 y=76，长 25 格");
+        l = new Line(t, 109.6, 91.9, 1); d = new Deck(Y); openSide(l, -14.4, 12.7, Y); house(); deck(); stairs(); canopy(l, -11, 5.2, 7.4, 8.7, Y, Kit.TEAL, TC, "sandstone_wall", CU, new int[]{97, 92}, new int[]{103, 96}, new int[]{109, 100}); signs(); d.rail("iron_bars", TC, 5); g.set(120, Y + 1, 103, TC); g.set(120, Y + 2, 103, LAMP); panel(100, Y, 96, "north", 1, false, "港湾|灯塔", null); for (int v = 1; v <= 2; v++) { guard(98, Y + v, 96, 102, 96); guard(111, Y + v, 103, 115, 103); }
+        l.meta(1, 6.9, Y + 1, "站台在行进方向右侧，台面 y=76，长 27 格");
     }
 
     /** 展板背后临空处以屏障方块挡脚，图画不受遮挡。 */
@@ -19,12 +19,12 @@ final class TransitHarbor {
     /** 北梯上方的开口；梯脚两格净高足够，仍铺台面。 */
     static boolean stairB(int x, int z) { return x >= 98 && x <= 103 && z >= 97; }
     static void deck() {
-        for (int x = 92; x <= 122; x++) for (int z = 82; z <= 103; z++) { double s = l.s(x, z), o = l.o(x, z); if (o <= 3.2 || s < -14.4 || s > 12.7 || x <= 94 && z >= 91) continue;
-            boolean gate = x >= 106 && x <= 119, land = x >= 95 && x <= 105 && z <= (x <= 97 || x >= 104 ? 100 : 96), ramp = s < -12.4; if (!(gate || land || o <= 8.4) || stairB(x, z) || ramp && o > 6.2) continue;
+        for (int x = 92; x <= 122; x++) for (int z = 82; z <= 103; z++) { double s = l.s(x, z), o = l.o(x, z); if (o <= 3.2 || s < -14.4 || s > 13.2 || x <= 94 && z >= 90) continue;
+            boolean gate = x >= 106 && x <= 119, land = x >= 95 && x <= 105 && z <= (x <= 97 || x >= 104 ? 100 : 96), ramp = s < -13.4; if (!(gate || land || o <= 8.4) || stairB(x, z) || ramp && o > 6.2) continue;
             mass(x, z); g.set(x, 74, z, "stone_bricks"); g.set(x, 75, z, "stone_bricks"); if (!road(x, z)) g.mark(x, z, G.BUILD); if (o <= 3.6) continue; for (int y = 76; y <= 84; y++) g.set(x, y, z, G.AIR); if (!l.clear(x, z)) continue;
             if (ramp) { g.set(x, 76, z, "smooth_stone_slab"); if (o > 5) { g.set(x, 76, z, TC); g.set(x, 77, z, "iron_bars"); } continue; } d.add(x, z); g.set(x, 76, z, pave(l, x, z, tiles(x, z, "smooth_stone", "polished_andesite"))); }
         // 南立面：砂岩腰线，拱顶正中挂站名牌
-        for (int x = 106; x <= 119; x++) { g.set(x, 75, 103, TC); g.set(x, 76, 103, TR); g.set(x, 74, 103, TR); } sign(Pen.site(g, 113, 0, 103, "south"), 0, 73, 1, 1);
+        for (int x = 106; x <= 120; x++) { g.set(x, 75, 103, TC); g.set(x, 76, 103, TR); g.set(x, 74, 103, TR); } sign(Pen.site(g, 113, 0, 103, "south"), 0, 73, 1, 1);
     }
     /** 台面以下：街道上方为筒拱，其余为实心石墩，朝外一面作盲拱。 */
     static void mass(int x, int z) {
